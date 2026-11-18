@@ -1,5 +1,8 @@
-# Microdatos pesados de la EPF: descomentar si superan 100 MB
-# data/raw/*.csv
+# Bases de la IX EPF: pesan hasta 205 MB (GitHub acepta máximo 100 MB).
+# Se descargan desde el INE; los enlaces exactos están en el README.
+data/raw/*.dta
+data/raw/*.csv
+data/processed/*.dta
 *.tmp
 .Rhistory
 .Rproj.user

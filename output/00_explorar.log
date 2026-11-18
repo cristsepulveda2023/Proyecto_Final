@@ -1,0 +1,734 @@
+-------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
+> conómico\Proyecto_Final\output/00_explorar.log
+  log type:  text
+ opened on:  17 Nov 2026, 21:29:24
+
+. 
+. * --- Base de personas ----------------------------------------
+. use "data/raw/base-personas-ix-epf-stata.dta", clear
+
+. describe, short
+
+Contains data from data/raw/base-personas-ix-epf-stata.dta
+  obs:        44,688                          
+ vars:           314                          29 Feb 2024 11:10
+Sorted by: 
+
+. * Buscar las variables clave por su etiqueta (lookfor no da error si no encue
+> ntra nada)
+. lookfor salud previsi isapre fonasa
+
+              storage   display    value
+variable name   type    format     label      variable label
+-------------------------------------------------------------------------------
+sp01            byte    %10.0g     sp01       Afiliación a sistema de salud
+sp02            byte    %20.0g     sp02       Tipo de sistema de salud al cual
+                                                se encuentra afiliado
+sp03            byte    %10.0g     sp03       Cotización en el sistema de salud
+                                                el mes pasado
+sp04            byte    %10.0g     sp04       Afiliación a sistema previsional
+sp05            byte    %20.0g     sp05       Tipo de sistema previsional al
+                                                cual se encuentra afiliado
+salud           double  %10.0g                Descuento por salud
+prevision       double  %10.0g                Descuento por previsión
+contribuciones  double  %10.0g                Descuentos en salud y previsión
+                                                de ocupados y/o jubilados
+ta04            byte    %10.0g     ta04       En el mes pasado, ¿realizó pagos
+                                                o tuvo descuentos por
+                                                cotizaciones de salud?
+ta05            double  %10.0g     ta05       En el mes pasado, ¿qué monto se
+                                                le descontó o pagó por
+                                                cotizaciones de salud?
+ta06            byte    %10.0g     ta06       En el mes pasado, ¿realizó pagos
+                                                o tuvo descuentos por
+                                                cotizaciones previsionale
+ta07            double  %10.0g     ta07       En el mes pasado, ¿qué monto se
+                                                le descontó o pagó por
+                                                cotizaciones previsionale
+ti02            byte    %10.0g     ti02       En el mes pasado, ¿realizó pagos
+                                                por cotizaciones de salud?
+ti03            long    %10.0g     ti03       En el mes pasado, ¿cuánto pagó
+                                                por cotizaciones de salud?
+ti04            byte    %10.0g     ti04       En el mes pasado, ¿realizó pagos
+                                                por cotizaciones previsionales?
+ti05            long    %10.0g     ti05       En el mes pasado, ¿cuánto pagó
+                                                por cotizaciones previsionales?
+ot04            byte    %10.0g     ot04       En el mes pasado, ¿realizó pagos
+                                                por cotizaciones de salud?
+ot05            double  %10.0g     ot05       En el mes pasado, ¿cuánto pagó
+                                                por sus cotizaciones de salud?
+ot06            byte    %10.0g     ot06       En el mes pasado, ¿realizó pagos
+                                                por cotizaciones previsionales?
+ot07            long    %10.0g     ot07       En el mes pasado, ¿cuánto pagó
+                                                por sus cotizaciones
+                                                previsionales?
+ot12            long    %10.0g     ot12       En el mes pasado, ¿cuánto pagó
+                                                por sus cotizaciones de salud?
+ot14            long    %10.0g     ot14       En el mes pasado, ¿cuánto pagó
+                                                por cotizaciones previsionales?
+
+. lookfor ingreso
+
+              storage   display    value
+variable name   type    format     label      variable label
+-------------------------------------------------------------------------------
+aeprl           byte    %20.0g     aeprl      Los ingresos declarados
+                                                corresponden a la actividad
+                                                declarada en RPH
+ae16a           byte    %20.0g     ae16a      Mes de ingreso al trabajo
+                                                principal
+ae16b           int     %20.0g     ae16b      Año de ingreso al trabajo
+                                                principal
+ae18_1          byte    %20.0g     ae18_1     Formas de ingresos durante el mes
+                                                pasado: Ocupación principal
+ae18_2          byte    %20.0g     ae18_2     Formas de ingresos durante el mes
+                                                pasado: Jubilación o pensión de
+                                                vejez
+ae18_3          byte    %20.0g     ae18_3     Formas de ingresos durante el mes
+                                                pasado: Otros ingresos
+ing_bruto_asal  double  %10.0g                Ingreso bruto de asalariados
+                                                observado
+ing_bruto_asa~d long    %10.0g                Ingreso bruto de asalariados
+                                                imputado por HD
+ing_disp_asal   double  %10.0g                Ingreso disponible de asalariados
+                                                observado
+ing_disp_asal~d long    %10.0g                Ingreso disponible de asalariados
+                                                imputado por HD
+ing_bruto_hon   double  %10.0g                Ingreso bruto de honorarios
+                                                observado
+ing_bruto_hon~d long    %10.0g                Ingreso bruto de honorarios
+                                                imputado por HD
+ing_disp_hon    double  %10.0g                Ingreso disponible de honorarios
+                                                observado
+ing_disp_hon_hd long    %10.0g                Ingreso disponible de honorarios
+                                                imputado por HD
+ing_neto_cpneg  double  %10.0g                Ingreso neto de cuenta propia
+                                                observado
+ing_neto_cpne~d long    %10.0g                Ingreso neto de cuenta propia
+                                                imputado por HD
+ing_disp_cpneg  double  %10.0g                Ingreso disponible de cuenta
+                                                propia observado
+ing_disp_cpne~d long    %10.0g                Ingreso disponible cuenta propia
+                                                imputado por HD
+ing_disp_prof   double  %10.0g                Ingreso disponible de
+                                                profesionales independientes
+                                                observado
+ing_disp_prof~d long    %10.0g                Ingreso disponible de
+                                                profesionales independientes
+                                                imputado por HD
+ing_neto_prof   double  %10.0g                Ingreso neto de profesional
+                                                independiente observado
+ing_neto_prof~d long    %10.0g                Ingreso neto de profesional
+                                                independiente imputado por HD
+ing_disp_td     double  %10.0g                Ingreso disponible trabajadores
+                                                dependientes
+ing_disp_ti     double  %10.0g                Ingreso disponible trabajadores
+                                                independientes
+ing_bruto_td    double  %10.0g                Ingreso bruto del trabajo
+                                                dependiente
+ing_bruto_ot    double  %10.0g                Otros ingresos brutos del trabajo
+ing_neto_empl~d long    %10.0g                Ingreso neto empleadores imputado
+                                                por HD
+ing_neto_empl~r double  %10.0g                Ingreso neto empleadores
+ing_primario_~i double  %10.0g                Ingreso primario del hogar
+                                                imputado por HD (con arriendo
+                                                imputado)
+ing_total_hog~c double  %12.0g                Ingreso total del hogar per
+                                                cápita imputado por HD
+ing_produccio~i double  %10.0g                Ingreso de producción del hogar
+                                                (con arriendo imputado)
+ing_bruto_ot_~p long    %10.0g                Ingresos brutos de otros trabajos
+                                                dependientes observados
+ing_bruto_ot_~d double  %10.0g                Ingresos brutos de otros trabajos
+                                                independientes observados
+ing_disp_ot_dep double  %10.0g                Ingresos disponibles de otros
+                                                trabajos dependientes
+                                                observados
+ing_disp_ot_ind double  %10.0g                Ingresos disponibles de otros
+                                                trabajos independientes
+                                                observados
+ing_bruto_jub   double  %10.0g                Ingreso bruto en jubilaciones
+                                                observado
+ing_bruto_jub~d long    %10.0g                Ingreso bruto en jubilaciones
+                                                imputado por HD
+ing_disp_jub    double  %10.0g                Ingreso disponible en
+                                                jubilaciones observado
+ing_disp_jub_hd long    %10.0g                Ingreso disponible en
+                                                jubilaciones imputado por HD
+ing_trans_hog~s long    %10.0g                Ingresos por transferencias
+                                                recibidas desde otros hogares
+                                                (monetarias y en espec
+ing_trans_otros long    %10.0g                Ingreso por otras transferencias
+                                                recibidas (monetarias)
+ing_trans_espec long    %10.0g                Ingreso por transferencias
+                                                recibidas desde el Estado e
+                                                ISFL (especie)
+ing_bruto_lab~l double  %10.0g                Ingreso bruto laboral observado
+transfere~bidas double  %10.0g                Ingresos por transferencias
+                                                recibidas desde otros hogares,
+                                                Estado o ISFL (excluy
+ing_propiedad   long    %10.0g                Ingresos de propiedades
+ing_financieros long    %10.0g                Ingresos por instrumentos
+                                                financieros
+ing_produccion  double  %10.0g                Ingreso de la producción
+                                                observado
+ing_produccio~r double  %10.0g                Ingreso de la producción del
+                                                hogar observado
+ing_produc~n_hd long    %10.0g                Ingreso de la producción
+                                                imputados por HD
+ing_produc~r_hd long    %10.0g                Ingreso de la producción del
+                                                hogar imputados por HD
+ing_primario    double  %10.0g                Ingreso primario observado
+ing_primario_hd long    %10.0g                Ingreso primario imputado por HD
+ing_primar~g_hd long    %10.0g                Ingreso primario del hogar
+                                                imputado por HD
+ing_disp_hd     long    %10.0g                Ingreso disponible imputado por
+                                                HD
+ing_disp        double  %10.0g                Ingreso disponible observado
+ing_total       double  %10.0g                Ingreso total observado
+ing_total_hd    long    %10.0g                Ingreso total imputado por HD
+ing_total_hog~d long    %10.0g                Ingreso total del hogar imputado
+                                                por HD
+ing_total_hog~i double  %10.0g                Ingreso total del hogar imputado
+                                                por HD (con arriendo imputado)
+ing_disp_labo~l double  %10.0g                Ingreso disponible laboral
+ing_disp_labo~d long    %10.0g                Ingreso disponible laboral
+                                                imputado por HD
+ing_disp_hog_hd long    %10.0g                Ingreso disponible del hogar
+                                                imputado por HD
+ing_disp_h~d_ai double  %10.0g                Ingreso disponible del hogar
+                                                imputado por HD (con arriendo
+                                                imputado)
+ing_disp_hog_~c double  %10.0g                Ingreso disponible per cápita del
+                                                hogar imputado por HD
+ing_disp_h~c_ai double  %12.0g                Ingreso disponible per cápita del
+                                                hogar imputado por HD (con
+                                                arriendo imputado)
+ife             long    %10.0g                Ingreso Familiar de Emergencia
+ife_hog         long    %10.0g                Ingreso Familiar de Emergencia
+                                                del hogar
+ta13            byte    %10.0g     ta13       En el mes pasado, ¿recibió
+                                                ingresos por horas extras?
+ta15            byte    %10.0g     ta15       En el mes pasado, ¿recibió
+                                                ingresos por aguinaldos?
+ta17            byte    %10.0g     ta17       En el mes pasado, ¿recibió
+                                                ingresos por asignaciones?
+ta19            byte    %10.0g     ta19       En el mes pasado, ¿recibió
+                                                ingresos por propinas,
+                                                comisiones por venta o incenti
+ta21            byte    %10.0g     ta21       ¿Cuál es la frecuencia de ingreso
+                                                por propinas, comisiones por
+                                                venta o incentivo
+ta22            byte    %10.0g     ta22       En el mes pasado, ¿recibió
+                                                ingresos por otros tipos de
+                                                bonos y formas de ingreso
+ta23            double  %10.0g     ta23       En el mes pasado, ¿cuánto recibió
+                                                por otros tipos de bonos y
+                                                formas de ingresos
+ta24            byte    %10.0g     ta24       ¿Cuál es la frecuencia de
+                                                ingresos por bonos y formas de
+                                                ingresos variables?
+ta25            byte    %10.0g     ta25       En el mes pasado, ¿recibió
+                                                ingresos por alimentos y
+                                                bebidas?
+ta27            byte    %10.0g     ta27       ¿Cuál es la frecuencia de
+                                                ingresos por alimentos y
+                                                bebidas?
+ta28            byte    %10.0g     ta28       En el mes pasado, ¿recibió
+                                                ingresos por otras especies?
+ti01            double  %10.0g     ti01       En el mes pasado, ¿cuál fue el
+                                                ingreso neto que obtuvo o
+                                                retiró de su empresa, n
+ti01_hd         double  %10.0g     ti01_hd    Ingreso neto por actividad
+                                                independiente imputado por HD
+ti06            double  %10.0g     ti06       En el mes pasado, ¿cuál fue el
+                                                ingreso disponible que obtuvo o
+                                                retiró de su empr
+ti07            byte    %10.0g     ti07       Considerando los últimos 12 meses
+                                                el ingreso disponible de la
+                                                empresa, negocio o
+ti08            double  %10.0g     ti08       Considerando los últimos 12
+                                                meses, ¿cuál fue el ingreso
+                                                disponible mensual prome
+ot01a           byte    %10.0g     ot01a      En el mes pasado, ¿recibió o
+                                                debió recibir ingresos, ya sea
+                                                en dinero o en espec
+ot01b           byte    %10.0g     ot01b      En el mes pasado, ¿recibió o
+                                                debió recibir ingresos, ya sea
+                                                en dinero o en espec
+ot03            long    %10.0g     ot03       En el mes pasado, ¿cuál fue el
+                                                ingreso bruto que recibió?
+ot08            long    %10.0g     ot08       En el mes pasado, ¿cuál fue el
+                                                ingreso líquido que recibió?
+ot15            double  %10.0g     ot15       En el mes pasado, ¿cuál fue el
+                                                ingreso disponible?
+ju01            byte    %10.0g     ju01       En el mes pasado, ¿recibió
+                                                ingresos por jubilación y/o
+                                                pensión de vejez?
+tr01            byte    %10.0g     tr01       En el mes pasado, ¿recibió
+                                                ingresos provenientes de
+                                                pensiones?
+nh01            byte    %10.0g     nh01       En el mes pasado, ¿recibió otros
+                                                ingresos de carácter no
+                                                habitual?
+nh02_1          byte    %10.0g     nh02_1     En el mes pasado, ¿podría
+                                                especificar qué tipo de ingreso
+                                                no habitual recibió? -
+nh02_2          byte    %10.0g     nh02_2     En el mes pasado, ¿podría
+                                                especificar qué tipo de ingreso
+                                                no habitual recibió? -
+nh02_3          byte    %10.0g     nh02_3     En el mes pasado, ¿podría
+                                                especificar qué tipo de ingreso
+                                                no habitual recibió? -
+nh02_4          byte    %10.0g     nh02_4     En el mes pasado, ¿podría
+                                                especificar qué tipo de ingreso
+                                                no habitual recibió? -
+nh02_5          byte    %10.0g     nh02_5     En el mes pasado, ¿podría
+                                                especificar qué tipo de ingreso
+                                                no habitual recibió? -
+nh03            long    %10.0g     nh03       ¿Cuál fue el monto total que
+                                                recibió por ingresos no
+                                                habituales?
+ip01            byte    %10.0g     ip01       En el mes pasado, ¿recibió o
+                                                debió haber recibido ingresos
+                                                por arriendo de casas
+ip03            byte    %10.0g     ip03       En el mes pasado, ¿recibió o
+                                                debería haber recibido ingresos
+                                                por arriendo de maq
+
+. lookfor folio hogar parentesco jefe
+
+              storage   display    value
+variable name   type    format     label      variable label
+-------------------------------------------------------------------------------
+folio_v         int     %12.0g                Identificador de vivienda
+folio           str7    %-9s                  Identificador de hogar
+npersonas       byte    %12.0g                Número de personas en el hogar
+parentesco      byte    %30.0g     parentesco
+                                              Parentesco con la persona
+                                                sustentadora de hogar
+ecompras        byte    %40.0g     ecompras   Persona administradora del hogar
+vp              byte    %30.0g     vp         Tipo de vivienda principal en que
+                                                reside el hogar
+vs              byte    %10.0g     vs         Hogar dispone de una vivienda
+                                                secundaria
+gastot_hd       double  %10.0g                Gasto total del hogar imputado
+                                                por HD
+gastot_hd_ai    double  %10.0g                Gasto total del hogar imputado
+                                                por HD (con arriendo imputado)
+gastot_hd_pc    double  %10.0g                Gasto per cápita del hogar
+                                                imputado por HD
+gastot_hd_pc_ai double  %10.0g                Gasto per cápita del hogar
+                                                imputado por HD (con arriendo
+                                                imputado)
+gastot_d01_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 01 imputado por HD
+gastot_d02_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 02 imputado por HD
+gastot_d03_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 03 imputado por HD
+gastot_d04_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 04 imputado por HD
+gastot_d04_ai~d double  %10.0g                Gasto total del hogar en la
+                                                división 04 imputado por HD
+                                                (con arriendo imputado)
+gastot_d05_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 05 imputado por HD
+gastot_d06_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 06 imputado por HD
+gastot_d07_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 07 imputado por HD
+gastot_d08_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 08 imputado por HD
+gastot_d09_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 09 imputado por HD
+gastot_d10_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 10 imputado por HD
+gastot_d11_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 11 imputado por HD
+gastot_d12_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 12 imputado por HD
+gastot_d13_hd   double  %10.0g                Gasto total del hogar en la
+                                                división 13 imputado por HD
+ing_primario_~i double  %10.0g                Ingreso primario del hogar
+                                                imputado por HD (con arriendo
+                                                imputado)
+ing_total_hog~c double  %12.0g                Ingreso total del hogar per
+                                                cápita imputado por HD
+ing_produccio~i double  %10.0g                Ingreso de producción del hogar
+                                                (con arriendo imputado)
+ing_trans_hog~s long    %10.0g                Ingresos por transferencias
+                                                recibidas desde otros hogares
+                                                (monetarias y en espec
+transfere~bidas double  %10.0g                Ingresos por transferencias
+                                                recibidas desde otros hogares,
+                                                Estado o ISFL (excluy
+transfere~tidas double  %10.0g                Transferencias emitidas a hogares
+                                                e ISFL
+ing_transfere~a long    %10.0g                Diferencia entre las
+                                                transferencias recibidas (desde
+                                                hogares, Estado e ISFL) y e
+ing_produccio~r double  %10.0g                Ingreso de la producción del
+                                                hogar observado
+ing_produc~r_hd long    %10.0g                Ingreso de la producción del
+                                                hogar imputados por HD
+ing_primar~g_hd long    %10.0g                Ingreso primario del hogar
+                                                imputado por HD
+ing_total_hog~d long    %10.0g                Ingreso total del hogar imputado
+                                                por HD
+ing_total_hog~i double  %10.0g                Ingreso total del hogar imputado
+                                                por HD (con arriendo imputado)
+ing_disp_hog_hd long    %10.0g                Ingreso disponible del hogar
+                                                imputado por HD
+ing_disp_h~d_ai double  %10.0g                Ingreso disponible del hogar
+                                                imputado por HD (con arriendo
+                                                imputado)
+ing_disp_hog_~c double  %10.0g                Ingreso disponible per cápita del
+                                                hogar imputado por HD
+ing_disp_h~c_ai double  %12.0g                Ingreso disponible per cápita del
+                                                hogar imputado por HD (con
+                                                arriendo imputado)
+ife_hog         long    %10.0g                Ingreso Familiar de Emergencia
+                                                del hogar
+tr05            byte    %10.0g     tr05       En el mes pasado, ¿recibió otras
+                                                donaciones en dinero desde
+                                                algún hogar dentro o
+tr12            byte    %10.0g     tr12       En el mes pasado, ¿recibió
+                                                productos y/o servicios de
+                                                otros hogares o institucio
+ite03           byte    %10.0g     ite03      En el mes pasado, ¿entregó dinero
+                                                a otros hogares dentro y/o
+                                                fuera del país?
+ite04           byte    %10.0g     ite04      En el mes pasado, ¿cuál fue el
+                                                destino del dinero entregado a
+                                                otros hogares?
+ite05           double  %10.0g     ite05      En el mes pasado, ¿cuánto dinero
+                                                entregó a otros hogares?
+ite09           byte    %10.0g     ite09      En el mes pasado, ¿entregó
+                                                productos o servicios a otros
+                                                hogares?
+ite10           double  %10.0g     ite10      Valor estimado de productos y
+                                                servicios entregados a otros
+                                                hogares en el último
+
+. lookfor factor expansi edad sexo macrozona
+
+              storage   display    value
+variable name   type    format     label      variable label
+-------------------------------------------------------------------------------
+macrozona       byte    %12.0g     macrozona
+                                              Macrozona
+fe              double  %10.0g                Factor de expansión IX EPF
+sexo            byte    %10.0g     sexo       Sexo de la persona
+edad            int     %10.0g     edad       Edad de la persona
+petg            byte    %20.0g     petg       Población en edad de trabajar
+ing_propiedad   long    %10.0g                Ingresos de propiedades
+
+. describe ing_total_hog*, fullnames
+
+              storage   display    value
+variable name   type    format     label      variable label
+-------------------------------------------------------------------------------
+ing_total_hog_hd_pc
+                double  %12.0g                Ingreso total del hogar per
+                                                cápita imputado por HD
+ing_total_hogar_hd
+                long    %10.0g                Ingreso total del hogar imputado
+                                                por HD
+ing_total_hogar_hd_ai
+                double  %10.0g                Ingreso total del hogar imputado
+                                                por HD (con arriendo imputado)
+
+. 
+. * Cuántos hogares hay: folio identifica al hogar
+. codebook folio, compact
+
+Variable     Obs Unique  Mean  Min  Max  Label
+-------------------------------------------------------------------------------
+folio      44688  15134     .    .    .  Identificador de hogar
+-------------------------------------------------------------------------------
+
+. 
+. * Sistema de salud del sustentador/a del hogar (parentesco == 1 = jefe de hog
+> ar)
+. tabulate sp02 if parentesco == 1, missing
+
+ Tipo de sistema de salud al cual se |
+                  encuentra afiliado |      Freq.     Percent        Cum.
+-------------------------------------+-----------------------------------
+                             No sabe |        229        1.51        1.51
+                         No responde |         55        0.36        1.88
+                 No aplica responder |        650        4.29        6.17
+                      Fonasa Grupo A |      1,834       12.12       18.29
+                      Fonasa Grupo B |      3,888       25.69       43.98
+                      Fonasa Grupo C |      1,572       10.39       54.37
+                      Fonasa Grupo D |      1,841       12.16       66.53
+           Fonasa, no sabe qué grupo |      1,561       10.31       76.85
+Sistema de salud de FF.AA.y de Orden |        371        2.45       79.30
+                              Isapre |      3,072       20.30       99.60
+               Otro sistema de salud |         61        0.40      100.00
+-------------------------------------+-----------------------------------
+                               Total |     15,134      100.00
+
+. 
+. * Primer vistazo a la pregunta: gasto mensual del hogar en salud (división 06
+> )
+. * e ingreso del hogar, según el sistema de salud del jefe de hogar
+. tabstat gastot_d06_hd ing_total_hog*_hd if parentesco == 1, ///
+>     by(sp02) stat(mean p50 n) format(%12.0fc)
+
+Summary statistics: mean, p50, N
+  by categories of: sp02 (Tipo de sistema de salud al cual se encuentra afiliad
+> o)
+
+            sp02 |  gas~6_hd  ing_to..
+-----------------+--------------------
+         No sabe |      90,107   1,174,596
+                 |      23,736     972,000
+                 |         229         229
+-----------------+--------------------
+     No responde |      59,273   1,484,656
+                 |      25,686   1,174,000
+                 |          55          55
+-----------------+--------------------
+No aplica respon |      54,413     958,512
+                 |      11,907     686,000
+                 |         650         650
+-----------------+--------------------
+  Fonasa Grupo A |      38,447     717,163
+                 |       8,018     548,000
+                 |       1,834       1,834
+-----------------+--------------------
+  Fonasa Grupo B |      72,526     953,063
+                 |      28,756     767,395
+                 |       3,888       3,888
+-----------------+--------------------
+  Fonasa Grupo C |      82,815   1,211,853
+                 |      34,302   1,018,500
+                 |       1,572       1,572
+-----------------+--------------------
+  Fonasa Grupo D |     117,136   1,464,759
+                 |      53,256   1,225,000
+                 |       1,841       1,841
+-----------------+--------------------
+Fonasa, no sabe  |      82,972   1,173,651
+                 |      31,869     908,051
+                 |       1,561       1,561
+-----------------+--------------------
+Sistema de salud |     146,732   1,989,039
+                 |      75,778   1,563,000
+                 |         371         371
+-----------------+--------------------
+          Isapre |     217,077   3,259,740
+                 |     108,652   2,501,595
+                 |       3,072       3,072
+-----------------+--------------------
+Otro sistema de  |      89,383   1,828,666
+                 |      53,654     907,500
+                 |          61          61
+-----------------+--------------------
+           Total |     106,638   1,539,024
+                 |      38,912   1,030,101
+                 |      15,134      15,134
+--------------------------------------
+
+. 
+. * --- Base de gastos ------------------------------------------
+. use "data/raw/base-gastos-ix-epf-stata.dta", clear
+
+. describe, short
+
+Contains data from data/raw/base-gastos-ix-epf-stata.dta
+  obs:       970,773                          
+ vars:            14                          5 Jan 2024 16:59
+Sorted by: 
+
+. describe, fullnames
+
+Contains data from data/raw/base-gastos-ix-epf-stata.dta
+  obs:       970,773                          
+ vars:            14                          5 Jan 2024 16:59
+-------------------------------------------------------------------------------
+              storage   display    value
+variable name   type    format     label      variable label
+-------------------------------------------------------------------------------
+macrozona       byte    %12.0g     macrozona
+                                              Macrozona
+folio_v         int     %12.0g                Identificador de vivienda
+folio           str7    %10s                  Identificador de hogar
+fe              double  %10.0g                Factor de expansión IX EPF
+estrato_muestreo
+                byte    %10.0g                Estrato de muestreo
+var_unit        int     %10.0g                Conglomerado de varianza
+ccif            str12   %20s                  CCIF IX EPF
+d               str2    %10s                  División CCIF
+g               str1    %10s                  Grupo CCIF
+c               str1    %10s                  Clase CCIF
+sc              str2    %10s                  Subclase CCIF
+p               str2    %10s                  Producto CCIF
+gasto           double  %10.0g                Gasto total del hogar por
+                                                producto
+glosa_ccif      str172  %140s                 Glosa teórica CCIF IX EPF
+-------------------------------------------------------------------------------
+Sorted by: 
+
+. list in 1/5
+
+     +--------------------------------------------------------------+
+  1. | macroz~a | folio_v | folio |        fe | estrat~o | var_unit |
+     |    Norte |      44 |  44-1 | 227.45047 |       55 |      193 |
+     |----------------------------+---------------------------------|
+     |         ccif  |   d  |  g  |  c  |  sc  |   p  |      gasto  |
+     | 01.1.1.03.01  |  01  |  1  |  1  |  03  |  01  |  23914.286  |
+     |--------------------------------------------------------------|
+     |                                                glosa_ccif    |
+     |                                    PAN CORRIENTE A GRANEL    |
+     +--------------------------------------------------------------+
+
+     +--------------------------------------------------------------+
+  2. | macroz~a | folio_v | folio |        fe | estrat~o | var_unit |
+     |    Norte |      44 |  44-1 | 227.45047 |       55 |      193 |
+     |----------------------------+---------------------------------|
+     |         ccif  |   d  |  g  |  c  |  sc  |   p  |      gasto  |
+     | 01.1.1.03.12  |  01  |  1  |  1  |  03  |  12  |  27678.571  |
+     |--------------------------------------------------------------|
+     |                                                glosa_ccif    |
+     |    MASAS SALADAS SIN RELLENO Y SIN AGREGADOS PARA COCINAR    |
+     +--------------------------------------------------------------+
+
+     +--------------------------------------------------------------+
+  3. | macroz~a | folio_v | folio |        fe | estrat~o | var_unit |
+     |    Norte |      44 |  44-1 | 227.45047 |       55 |      193 |
+     |----------------------------+---------------------------------|
+     |         ccif  |   d  |  g  |  c  |  sc  |   p  |      gasto  |
+     | 01.1.2.02.04  |  01  |  1  |  2  |  02  |  04  |      23250  |
+     |--------------------------------------------------------------|
+     |                                                glosa_ccif    |
+     |                               CARNE DE VACUNO CORTE POSTA    |
+     +--------------------------------------------------------------+
+
+     +--------------------------------------------------------------+
+  4. | macroz~a | folio_v | folio |        fe | estrat~o | var_unit |
+     |    Norte |      44 |  44-1 | 227.45047 |       55 |      193 |
+     |----------------------------+---------------------------------|
+     |         ccif  |   d  |  g  |  c  |  sc  |   p  |      gasto  |
+     | 01.1.2.02.06  |  01  |  1  |  2  |  02  |  06  |  36535.714  |
+     |--------------------------------------------------------------|
+     |                                                glosa_ccif    |
+     |                           OTROS CORTES DE CARNE DE VACUNO    |
+     +--------------------------------------------------------------+
+
+     +--------------------------------------------------------------+
+  5. | macroz~a | folio_v | folio |        fe | estrat~o | var_unit |
+     |    Norte |      44 |  44-1 | 227.45047 |       55 |      193 |
+     |----------------------------+---------------------------------|
+     |         ccif  |   d  |  g  |  c  |  sc  |   p  |      gasto  |
+     | 01.1.2.02.18  |  01  |  1  |  2  |  02  |  18  |       7750  |
+     |--------------------------------------------------------------|
+     |                                                glosa_ccif    |
+     |                                          PECHUGA DE POLLO    |
+     +--------------------------------------------------------------+
+
+. 
+. * --- Clasificador CCIF ---------------------------------------
+. use "data/raw/ccif-ix-epf-stata.dta", clear
+
+. describe, short
+
+Contains data from data/raw/ccif-ix-epf-stata.dta
+  obs:         1,666                          
+ vars:             7                          26 Oct 2023 03:11
+Sorted by: 
+
+. list in 1/10
+
+     +-------------------------------------+
+  1. | d  | g | c | sc | p  | ccif         |
+     | 01 | 0 | 0 | 00 | 00 | 01.0.0.00.00 |
+     |-------------------------------------|
+     | glosa_ccif                          |
+     | ALIMENTOS Y BEBIDAS NO ALCOHÓLICAS  |
+     +-------------------------------------+
+
+     +-------------------------------------+
+  2. | d  | g | c | sc | p  | ccif         |
+     | 01 | 1 | 0 | 00 | 00 | 01.1.0.00.00 |
+     |-------------------------------------|
+     | glosa_ccif                          |
+     | ALIMENTOS                           |
+     +-------------------------------------+
+
+     +-------------------------------------+
+  3. | d  | g | c | sc | p  | ccif         |
+     | 01 | 1 | 1 | 00 | 00 | 01.1.1.00.00 |
+     |-------------------------------------|
+     | glosa_ccif                          |
+     | CEREALES Y PRODUCTOS DE CEREAL (ND) |
+     +-------------------------------------+
+
+     +-------------------------------------+
+  4. | d  | g | c | sc | p  | ccif         |
+     | 01 | 1 | 1 | 01 | 00 | 01.1.1.01.00 |
+     |-------------------------------------|
+     | glosa_ccif                          |
+     | CEREALES (ND)                       |
+     +-------------------------------------+
+
+     +-------------------------------------+
+  5. | d  | g | c | sc | p  | ccif         |
+     | 01 | 1 | 1 | 01 | 01 | 01.1.1.01.01 |
+     |-------------------------------------|
+     | glosa_ccif                          |
+     | ARROZ                               |
+     +-------------------------------------+
+
+     +-------------------------------------+
+  6. | d  | g | c | sc | p  | ccif         |
+     | 01 | 1 | 1 | 01 | 02 | 01.1.1.01.02 |
+     |-------------------------------------|
+     | glosa_ccif                          |
+     | MAÍZ                                |
+     +-------------------------------------+
+
+     +-------------------------------------+
+  7. | d  | g | c | sc | p  | ccif         |
+     | 01 | 1 | 1 | 01 | 03 | 01.1.1.01.03 |
+     |-------------------------------------|
+     | glosa_ccif                          |
+     | QUINOA                              |
+     +-------------------------------------+
+
+     +-------------------------------------+
+  8. | d  | g | c | sc | p  | ccif         |
+     | 01 | 1 | 1 | 01 | 04 | 01.1.1.01.04 |
+     |-------------------------------------|
+     | glosa_ccif                          |
+     | AVENA                               |
+     +-------------------------------------+
+
+     +-------------------------------------+
+  9. | d  | g | c | sc | p  | ccif         |
+     | 01 | 1 | 1 | 01 | 99 | 01.1.1.01.99 |
+     |-------------------------------------|
+     | glosa_ccif                          |
+     | OTROS CEREALES N.C.P.               |
+     +-------------------------------------+
+
+     +-------------------------------------+
+ 10. | d  | g | c | sc | p  | ccif         |
+     | 01 | 1 | 1 | 02 | 00 | 01.1.1.02.00 |
+     |-------------------------------------|
+     | glosa_ccif                          |
+     | HARINA DE CEREALES (ND)             |
+     +-------------------------------------+
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
+> conómico\Proyecto_Final\output/00_explorar.log
+  log type:  text
+ closed on:  17 Nov 2026, 21:29:25
+-------------------------------------------------------------------------------
