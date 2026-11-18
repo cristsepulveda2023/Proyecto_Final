@@ -1,0 +1,5 @@
+# Microdatos pesados de la ESI: descomentar si superan 100 MB
+# data/raw/*.csv
+*.tmp
+.Rhistory
+.Rproj.user

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Propuesta proyecto final</title>
+<style>
+  @page { size: Letter; margin: 1.2cm 1.5cm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.2pt; line-height: 1.3; color: #1a1a1a; margin: 0; }
+  h1 { font-size: 15pt; margin: 0 0 2px; }
+  .sub { color: #555; font-size: 9pt; margin-bottom: 10px; border-bottom: 1.5px solid #1a1a1a; padding-bottom: 6px; }
+  h2 { font-size: 10pt; margin: 8px 0 2px; text-transform: uppercase; letter-spacing: .04em; color: #0b4f8a; }
+  p { margin: 0 0 5px; }
+  .q { font-size: 11pt; font-weight: 600; background: #eef4fa; border-left: 3px solid #0b4f8a; padding: 6px 9px; margin: 4px 0 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 3px 0 5px; }
+  th, td { border: 1px solid #c8c8c8; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; }
+  ul { margin: 2px 0 5px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; }
+  .fill { color: #b00020; }
+</style>
+</head>
+<body>
+
+<h1>Informalidad e ingresos laborales en Chile</h1>
+<div class="sub">Proyecto final · Hito 1: Propuesta · Fundamentos de Programación para Análisis Económico · UdeC-EAN · Noviembre 2026<br>
+Equipo: Cristóbal Sepúlveda · Repositorio: <span class="fill">[pegar enlace de GitHub]</span></div>
+
+<h2>1. Pregunta</h2>
+<p class="q">¿Cuánto menor es el ingreso mensual de la ocupación principal de los trabajadores informales en Chile, comparados con trabajadores formales de igual sexo, edad, nivel educativo y región?</p>
+<p>La respuesta es una cifra en pesos: la diferencia de ingreso mensual asociada a ser informal, manteniendo constantes esas características. Es una asociación, no un efecto causal.</p>
+
+<h2>2. Por qué importa</h2>
+<p>Cerca de un cuarto de los ocupados en Chile trabaja de manera informal, sin cotizaciones de salud ni pensión. Si además ganan menos que trabajadores parecidos con empleo formal, la informalidad no solo deja a las personas sin protección social, sino que también se asocia a menores ingresos hoy. Medir esa brecha en pesos ayuda a dimensionar el costo de la informalidad para los hogares y orienta la discusión sobre políticas de formalización. En la T4 vimos que la informalidad es mayor en el sur (Ñuble y La Araucanía) y entre jóvenes y mayores de 65 años; este proyecto agrega la pregunta por el ingreso.</p>
+
+<h2>3. Datos</h2>
+<table>
+  <tr><th style="width:22%">Fuente</th><td>Instituto Nacional de Estadísticas (INE), <b>Encuesta Suplementaria de Ingresos (ESI) 2025</b>, módulo de la Encuesta Nacional de Empleo. Microdatos públicos en ine.gob.cl (Estadísticas › Ingresos y gastos › Encuesta Suplementaria de Ingresos).</td></tr>
+  <tr><th>Unidad y cobertura</th><td>Personas; nos quedamos con los <b>ocupados de 15 años o más</b>. Representativa a nivel nacional y regional, trimestre octubre-diciembre de 2025. Incluye factor de expansión.</td></tr>
+  <tr><th>Variables</th><td>Ingreso mensual de la ocupación principal (pesos, variable dependiente) · condición de formalidad/informalidad (variable de interés) · sexo · edad · nivel educativo (CINE) · región · horas habituales · factor de expansión. Los nombres exactos se confirman con el libro de códigos.</td></tr>
+  <tr><th>Evidencia de descarga</th><td class="fill">[Completar al descargar: archivo, fecha, n.º de observaciones y de variables. Ej.: «esi-2025-personas.csv, descargado el 17-11-2026: N obs., K variables».]</td></tr>
+</table>
+
+<h2>4. Plan de trabajo y reparto R / Stata</h2>
+<table>
+  <tr><th style="width:22%">Script</th><th style="width:11%">Herramienta</th><th>Qué hace</th></tr>
+  <tr><td><code>01_limpieza.do</code></td><td>Stata</td><td>Importar la ESI desde <code>data/raw/</code> sin editarla; quedarse con ocupados con ingreso informado; tratar faltantes y outliers (por ejemplo, ingresos sobre el percentil 99,5) justificando cada decisión; crear <code>informal</code>, tramos de edad y nivel educativo; etiquetar y guardar en <code>data/processed/</code>.</td></tr>
+  <tr><td><code>02_modelo.do</code></td><td>Stata</td><td>Regresión del ingreso sobre <code>informal</code> y controles: <code>regress ingreso i.informal i.sexo edad i.educ i.region [pw = factor]</code>. Robustez: misma regresión con logaritmo del ingreso y con horas. Tabla con <code>esttab</code> a <code>output/tablas/</code>.</td></tr>
+  <tr><td><code>03_figuras.R</code></td><td>R</td><td>Dos figuras con <code>ggplot2</code>: ingreso mediano formal vs. informal por nivel educativo, y brecha por región. Título con el hallazgo, ejes con unidades y fuente.</td></tr>
+  <tr><td>Informe y presentación</td><td>LaTeX · Quarto</td><td>Informe en PDF que incluye figuras y tablas desde <code>output/</code>; presentación de 5 minutos en HTML.</td></tr>
+</table>
+<p><b>Por qué este reparto:</b> Stata para la limpieza y el modelo, porque maneja bien microdatos de encuestas, variables categóricas con <code>i.</code> y factores de expansión; R para las figuras, porque <code>ggplot2</code> da más control del diseño (lo que trabajamos en la T4).</p>
+<p><b>Calendario:</b> 26-nov (Hito 2): datos en <code>raw/</code>, limpieza y primer modelo corriendo · 3-dic: entrega final con informe y presentación.</p>
+<p><b>Limitación anticipada:</b> no observamos habilidad ni experiencia real, así que la brecha estimada es una asociación y puede reflejar diferencias no medidas entre formales e informales.</p>
+
+</body>
+</html>
