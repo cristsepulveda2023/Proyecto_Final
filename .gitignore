@@ -1,4 +1,4 @@
-# Microdatos pesados de la ESI: descomentar si superan 100 MB
+# Microdatos pesados de la EPF: descomentar si superan 100 MB
 # data/raw/*.csv
 *.tmp
 .Rhistory

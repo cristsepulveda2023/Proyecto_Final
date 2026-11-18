@@ -10,48 +10,46 @@
   .sub { color: #555; font-size: 9pt; margin-bottom: 10px; border-bottom: 1.5px solid #1a1a1a; padding-bottom: 6px; }
   h2 { font-size: 10pt; margin: 8px 0 2px; text-transform: uppercase; letter-spacing: .04em; color: #0b4f8a; }
   p { margin: 0 0 5px; }
-  .q { font-size: 11pt; font-weight: 600; background: #eef4fa; border-left: 3px solid #0b4f8a; padding: 6px 9px; margin: 4px 0 6px; }
+  .q { font-size: 10.5pt; font-weight: 600; background: #eef4fa; border-left: 3px solid #0b4f8a; padding: 6px 9px; margin: 4px 0 6px; }
   table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 3px 0 5px; }
   th, td { border: 1px solid #c8c8c8; padding: 3px 6px; text-align: left; vertical-align: top; }
   th { background: #f2f2f2; }
-  ul { margin: 2px 0 5px 18px; padding: 0; }
-  li { margin-bottom: 2px; }
-  code { font-family: Consolas, monospace; font-size: 8.8pt; }
+  code { font-family: Consolas, monospace; font-size: 8.4pt; }
   .fill { color: #b00020; }
 </style>
 </head>
 <body>
 
-<h1>Informalidad e ingresos laborales en Chile</h1>
+<h1>Fonasa o Isapre: ¿cuánto gastan los hogares de su bolsillo en salud?</h1>
 <div class="sub">Proyecto final · Hito 1: Propuesta · Fundamentos de Programación para Análisis Económico · UdeC-EAN · Noviembre 2026<br>
 Equipo: Cristóbal Sepúlveda · Repositorio: <span class="fill">[pegar enlace de GitHub]</span></div>
 
 <h2>1. Pregunta</h2>
-<p class="q">¿Cuánto menor es el ingreso mensual de la ocupación principal de los trabajadores informales en Chile, comparados con trabajadores formales de igual sexo, edad, nivel educativo y región?</p>
-<p>La respuesta es una cifra en pesos: la diferencia de ingreso mensual asociada a ser informal, manteniendo constantes esas características. Es una asociación, no un efecto causal.</p>
+<p class="q">¿Cuánto más gastan de su bolsillo en salud al mes los hogares cuyo jefe de hogar está afiliado a una Isapre, comparados con hogares en Fonasa con igual ingreso, número de integrantes, edad del jefe de hogar y región?</p>
+<p>La respuesta es una cifra en pesos: la diferencia de gasto mensual en salud asociada a estar en Isapre y no en Fonasa, manteniendo constantes esas características. Es una asociación, no un efecto causal: las familias eligen su sistema de salud.</p>
 
 <h2>2. Por qué importa</h2>
-<p>Cerca de un cuarto de los ocupados en Chile trabaja de manera informal, sin cotizaciones de salud ni pensión. Si además ganan menos que trabajadores parecidos con empleo formal, la informalidad no solo deja a las personas sin protección social, sino que también se asocia a menores ingresos hoy. Medir esa brecha en pesos ayuda a dimensionar el costo de la informalidad para los hogares y orienta la discusión sobre políticas de formalización. En la T4 vimos que la informalidad es mayor en el sur (Ñuble y La Araucanía) y entre jóvenes y mayores de 65 años; este proyecto agrega la pregunta por el ingreso.</p>
+<p>Chile tiene un sistema de salud dual: Fonasa (público) cubre a la mayoría de la población, y las Isapres (privadas) a una minoría de mayores ingresos. Pagar más por un seguro privado no garantiza gastar menos al atenderse: copagos, medicamentos y exámenes salen del bolsillo en ambos sistemas. Estudios con la EPF de 2011–2012 encontraron que los hogares en Isapre gastan varias veces más en salud que los de Fonasa, pero gran parte de esa diferencia podría deberse solo a que tienen más ingresos. Separar ambas cosas aporta a la discusión actual sobre el futuro de las Isapres y sobre la protección financiera que entrega cada sistema.</p>
 
 <h2>3. Datos</h2>
 <table>
-  <tr><th style="width:22%">Fuente</th><td>Instituto Nacional de Estadísticas (INE), <b>Encuesta Suplementaria de Ingresos (ESI) 2025</b>, módulo de la Encuesta Nacional de Empleo. Microdatos públicos en ine.gob.cl (Estadísticas › Ingresos y gastos › Encuesta Suplementaria de Ingresos).</td></tr>
-  <tr><th>Unidad y cobertura</th><td>Personas; nos quedamos con los <b>ocupados de 15 años o más</b>. Representativa a nivel nacional y regional, trimestre octubre-diciembre de 2025. Incluye factor de expansión.</td></tr>
-  <tr><th>Variables</th><td>Ingreso mensual de la ocupación principal (pesos, variable dependiente) · condición de formalidad/informalidad (variable de interés) · sexo · edad · nivel educativo (CINE) · región · horas habituales · factor de expansión. Los nombres exactos se confirman con el libro de códigos.</td></tr>
-  <tr><th>Evidencia de descarga</th><td class="fill">[Completar al descargar: archivo, fecha, n.º de observaciones y de variables. Ej.: «esi-2025-personas.csv, descargado el 17-11-2026: N obs., K variables».]</td></tr>
+  <tr><th style="width:22%">Fuente</th><td>Instituto Nacional de Estadísticas (INE), <b>IX Encuesta de Presupuestos Familiares (EPF)</b>, levantada entre octubre de 2021 y septiembre de 2022. Microdatos públicos en ine.gob.cl (Estadísticas › Ingresos y gastos › Encuesta de Presupuestos Familiares).</td></tr>
+  <tr><th>Unidad y cobertura</th><td>Unidad de análisis: el <b>hogar</b>. Representativa del total de las capitales regionales (zonas urbanas de las 16 regiones). Incluye factor de expansión.</td></tr>
+  <tr><th>Bases y variables</th><td><b>Base de gastos:</b> gasto de cada hogar por producto, clasificado según CCIF; la división 06 (Salud) da el <b>gasto de bolsillo en salud</b> (pesos, variable dependiente). · <b>Base de personas:</b> sistema previsional de salud de cada integrante (Fonasa, Isapre u otro) → <b>variable de interés</b> = sistema del jefe de hogar; también edad y sexo. · <b>Base de hogares:</b> ingreso total del hogar, número de integrantes, región, factor de expansión. Las bases se unen por el identificador de hogar; los nombres exactos se confirman con el libro de códigos.</td></tr>
+  <tr><th>Evidencia de descarga</th><td class="fill">[Completar al descargar: archivos, fecha, n.º de hogares y de variables. Ej.: «base-gastos-ix-epf.csv y base-personas-ix-epf.csv, descargadas el 17-11-2026: N hogares».]</td></tr>
 </table>
 
 <h2>4. Plan de trabajo y reparto R / Stata</h2>
 <table>
   <tr><th style="width:22%">Script</th><th style="width:11%">Herramienta</th><th>Qué hace</th></tr>
-  <tr><td><code>01_limpieza.do</code></td><td>Stata</td><td>Importar la ESI desde <code>data/raw/</code> sin editarla; quedarse con ocupados con ingreso informado; tratar faltantes y outliers (por ejemplo, ingresos sobre el percentil 99,5) justificando cada decisión; crear <code>informal</code>, tramos de edad y nivel educativo; etiquetar y guardar en <code>data/processed/</code>.</td></tr>
-  <tr><td><code>02_modelo.do</code></td><td>Stata</td><td>Regresión del ingreso sobre <code>informal</code> y controles: <code>regress ingreso i.informal i.sexo edad i.educ i.region [pw = factor]</code>. Robustez: misma regresión con logaritmo del ingreso y con horas. Tabla con <code>esttab</code> a <code>output/tablas/</code>.</td></tr>
-  <tr><td><code>03_figuras.R</code></td><td>R</td><td>Dos figuras con <code>ggplot2</code>: ingreso mediano formal vs. informal por nivel educativo, y brecha por región. Título con el hallazgo, ejes con unidades y fuente.</td></tr>
+  <tr><td><code>01_limpieza.do</code></td><td>Stata</td><td>Importar las tres bases desde <code>data/raw/</code> sin editarlas. Sumar por hogar el gasto en la división 06 (<code>collapse (sum)</code>); tomar el sistema de salud del jefe de hogar desde la base de personas; unir todo con <code>merge</code> por hogar. Tratar faltantes y outliers (por ejemplo, gastos sobre el percentil 99,5), justificando cada decisión. Guardar en <code>data/processed/</code>.</td></tr>
+  <tr><td><code>02_modelo.do</code></td><td>Stata</td><td>Regresión del gasto en salud sobre <code>isapre</code> y controles: <code>regress gasto_salud i.isapre ingreso n_personas edad_jefe i.region [pw = factor]</code>. Comparar con la regresión sin controles para ver cuánto de la brecha se explica por el ingreso. Robustez: gasto como % del ingreso. Tabla con <code>esttab</code>.</td></tr>
+  <tr><td><code>03_figuras.R</code></td><td>R</td><td>Dos figuras con <code>ggplot2</code>: gasto mensual en salud Fonasa vs. Isapre por quintil de ingreso, y composición del gasto (medicamentos, consultas, exámenes) en cada sistema. Título con el hallazgo, ejes con unidades y fuente.</td></tr>
   <tr><td>Informe y presentación</td><td>LaTeX · Quarto</td><td>Informe en PDF que incluye figuras y tablas desde <code>output/</code>; presentación de 5 minutos en HTML.</td></tr>
 </table>
-<p><b>Por qué este reparto:</b> Stata para la limpieza y el modelo, porque maneja bien microdatos de encuestas, variables categóricas con <code>i.</code> y factores de expansión; R para las figuras, porque <code>ggplot2</code> da más control del diseño (lo que trabajamos en la T4).</p>
-<p><b>Calendario:</b> 26-nov (Hito 2): datos en <code>raw/</code>, limpieza y primer modelo corriendo · 3-dic: entrega final con informe y presentación.</p>
-<p><b>Limitación anticipada:</b> no observamos habilidad ni experiencia real, así que la brecha estimada es una asociación y puede reflejar diferencias no medidas entre formales e informales.</p>
+<p><b>Por qué este reparto:</b> Stata para la limpieza y el modelo, porque une bases de distinto nivel (<code>collapse</code> + <code>merge</code>), maneja categóricas con <code>i.</code> y factores de expansión; R para las figuras, porque <code>ggplot2</code> da más control del diseño (lo trabajado en la T4).</p>
+<p><b>Calendario:</b> 26-nov (Hito 2): bases en <code>raw/</code>, limpieza y unión de bases, primer modelo corriendo · 3-dic: entrega final con informe y presentación.</p>
+<p><b>Limitaciones anticipadas:</b> la elección de sistema no es aleatoria (los hogares en Isapre pueden ser más sanos o usar más servicios), así que la brecha es una asociación; la EPF cubre solo capitales regionales urbanas; el período 2021–2022 incluye efectos de la pandemia.</p>
 
 </body>
 </html>
