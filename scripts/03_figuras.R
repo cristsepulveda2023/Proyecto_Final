@@ -220,3 +220,4 @@ ggsave("output/figuras/fig2_composicion_gasto.png", fig2, width = 9, height = 5.
 #     hogares en Isapre tienen más ingresos (ver figura 1 y el modelo).
 
 cat("Figuras guardadas en output/figuras/\n")
+

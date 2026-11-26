@@ -8,3 +8,5 @@ data/processed/*.dta
 .Rproj.user
 data/processed/*.csv
 Rplots.pdf
+.RDataTmp
+.RData
