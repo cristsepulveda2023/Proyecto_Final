@@ -1,0 +1,410 @@
+-------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
+> conómico\Proyecto_Final\output/01_limpieza.log
+  log type:  text
+ opened on:  26 Nov 2026, 19:09:00
+
+. 
+. * --- Parámetros de la limpieza (lo único que se edita) --------
+. local personas "data/raw/base-personas-ix-epf-stata.dta"
+
+. local gastos   "data/raw/base-gastos-ix-epf-stata.dta"
+
+. local salida   "data/processed/hogares_salud.dta"
+
+. local p_corte  99.5     // percentil para acotar valores extremos (ver paso 5
+> )
+
+. 
+. 
+. * ============================================================
+. * 1. Gasto en salud por tipo, desde la base de gastos
+. * ============================================================
+. * La base de gastos tiene una fila por producto comprado (970 mil filas).
+. * Nos quedamos con la división 06 (Salud) y sumamos por hogar y por grupo:
+. *   1 = productos médicos y medicamentos, 2 = servicios ambulatorios
+. *   (consultas, dentista), 3 = servicios hospitalarios, 4 = exámenes y
+. *   diagnóstico (laboratorio, imágenes), 5 = gastos de salud no desglosados.
+. use folio d g gasto glosa_ccif using "`gastos'", clear
+
+. keep if d == "06"
+(924,929 observations deleted)
+
+. tabulate g                                   // qué grupos de salud existen
+
+ Grupo CCIF |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |     21,261       46.38       46.38
+          2 |     13,994       30.53       76.90
+          3 |      1,168        2.55       79.45
+          4 |      7,182       15.67       95.12
+          5 |      2,239        4.88      100.00
+------------+-----------------------------------
+      Total |     45,844      100.00
+
+. bysort g: generate ejemplo = (_n <= 3)          // 3 productos de ejemplo por
+>  grupo
+
+. list g glosa_ccif if ejemplo == 1, noobs clean
+
+    g                                                                          
+>                                    glosa_ccif  
+    1                                                                          
+>     MEDICAMENTOS PARA ÓRGANOS DE LOS SENTIDOS  
+    1                                             MEDICAMENTOS, VACUNAS Y OTRAS
+>  PREPARACIONES FARMACÉUTICAS NO IDENTIFICADOS  
+    1                                             MEDICAMENTOS, VACUNAS Y OTRAS
+>  PREPARACIONES FARMACÉUTICAS NO IDENTIFICADOS  
+    2                                                              SERVICIOS MÉ
+> DICOS CON FINES CURATIVOS Y DE REHABILITACIÓN  
+    2                                                  CIRUGÍA Y PROCEDIMIENTOS
+>  MÉDICOS AMBULATORIOS EN OTORRINOLARINGOLOGÍA  
+    2                                                              SERVICIOS MÉ
+> DICOS CON FINES CURATIVOS Y DE REHABILITACIÓN  
+    3                                                              CIRUGÍA Y PR
+> OCEDIMIENTOS MÉDICOS HOSPITALARIOS EN COLUMNA  
+    3                                                             CIRUGÍA Y PRO
+> CEDIMIENTOS MÉDICOS HOSPITALARIOS EN UROLOGÍA  
+    3                                                              CIRUGÍA Y PR
+> OCEDIMIENTOS MÉDICOS HOSPITALARIOS EN COLUMNA  
+    4   EXÁMENES MICROBIOLÓGICOS (BACTERIAS Y HONGOS, CULTIVOS, ANTIBIOGRAMAS, 
+> SEROLÓGICOS, PARÁSITOS MACRO Y MICROSCÓPICOS)  
+    4                                                           EXÁMENES DE SAN
+> GRE (HEMATOLÓGICOS, BIOQUÍMICOS Y HORMONALES)  
+    4                                   SERVICIOS DE DIAGNÓSTICO POR IMAGEN Y S
+> ERVICIOS DE LABORATORIO MÉDICO NO DESGLOSADOS  
+    5                                                                          
+>                GASTOS NO DESGLOSADOS EN SALUD  
+    5                                                                          
+>                GASTOS NO DESGLOSADOS EN SALUD  
+    5                                                                          
+>                GASTOS NO DESGLOSADOS EN SALUD  
+
+. drop ejemplo glosa_ccif
+
+. 
+. destring g, replace
+g: all characters numeric; replaced as byte
+
+. collapse (sum) gasto, by(folio g)
+
+. reshape wide gasto, i(folio) j(g)
+(note: j = 1 2 3 4 5)
+
+Data                               long   ->   wide
+-----------------------------------------------------------------------------
+Number of obs.                    26466   ->   12299
+Number of variables                   3   ->       6
+j variable (5 values)                 g   ->   (dropped)
+xij variables:
+                                  gasto   ->   gasto1 gasto2 ... gasto5
+-----------------------------------------------------------------------------
+
+. foreach v of varlist gasto* {
+  2.     replace `v' = 0 if missing(`v')          // grupo sin compras = gasto 
+> 0
+  3. }
+(3,236 real changes made)
+(3,291 real changes made)
+(11,245 real changes made)
+(7,197 real changes made)
+(10,060 real changes made)
+
+. rename (gasto1 gasto2 gasto3 gasto4 gasto5) ///
+>        (g_medicamentos g_ambulatorio g_hospitalario g_examenes g_no_desglosad
+> o)
+
+. tempfile salud_tipo
+
+. save `salud_tipo'
+file C:\Users\Crist\AppData\Local\Temp\ST_2c74_000001.tmp saved
+
+. 
+. 
+. * ============================================================
+. * 2. Una fila por hogar: el sustentador/a (jefe de hogar)
+. * ============================================================
+. use "`personas'", clear
+
+. keep if parentesco == 1                       // 1 = Sustentador/a de hogar
+(29,554 observations deleted)
+
+. isid folio                                    // comprobación: un jefe/a por 
+> hogar
+
+. keep folio sp02 edad sexo npersonas macrozona fe estrato_muestreo ///
+>      gastot_d06_hd ing_total_hogar_hd
+
+. count
+  15,134
+
+. 
+. 
+. * ============================================================
+. * 3. Variable de interés: Isapre (1) vs Fonasa (0)
+. * ============================================================
+. tabulate sp02, missing
+
+ Tipo de sistema de salud al cual se |
+                  encuentra afiliado |      Freq.     Percent        Cum.
+-------------------------------------+-----------------------------------
+                             No sabe |        229        1.51        1.51
+                         No responde |         55        0.36        1.88
+                 No aplica responder |        650        4.29        6.17
+                      Fonasa Grupo A |      1,834       12.12       18.29
+                      Fonasa Grupo B |      3,888       25.69       43.98
+                      Fonasa Grupo C |      1,572       10.39       54.37
+                      Fonasa Grupo D |      1,841       12.16       66.53
+           Fonasa, no sabe qué grupo |      1,561       10.31       76.85
+Sistema de salud de FF.AA.y de Orden |        371        2.45       79.30
+                              Isapre |      3,072       20.30       99.60
+               Otro sistema de salud |         61        0.40      100.00
+-------------------------------------+-----------------------------------
+                               Total |     15,134      100.00
+
+. generate isapre = .
+(15,134 missing values generated)
+
+. replace  isapre = 0 if inrange(sp02, 1, 5)    // Fonasa A, B, C, D y "no sabe
+>  qué grupo"
+(10,696 real changes made)
+
+. replace  isapre = 1 if sp02 == 7              // Isapre
+(3,072 real changes made)
+
+. label define isapre_lbl 0 "Fonasa" 1 "Isapre"
+
+. label values isapre isapre_lbl
+
+. label variable isapre "Jefe/a de hogar afiliado a Isapre"
+
+. * Se excluyen (quedan en missing):
+. *   - FF.AA. y de Orden (6) y Otro sistema (8): son sistemas distintos, con
+. *     reglas de cobertura propias; mezclarlos con Fonasa o Isapre confunde la
+. *     comparación, y son pocos hogares (371 y 61).
+. *   - No sabe / No responde / No aplica (-99, -88, -77): no sabemos su sistem
+> a.
+. tabulate isapre, missing
+
+  Jefe/a de |
+      hogar |
+ afiliado a |
+     Isapre |      Freq.     Percent        Cum.
+------------+-----------------------------------
+     Fonasa |     10,696       70.68       70.68
+     Isapre |      3,072       20.30       90.97
+          . |      1,366        9.03      100.00
+------------+-----------------------------------
+      Total |     15,134      100.00
+
+. 
+. 
+. * ============================================================
+. * 4. Controles y faltantes
+. * ============================================================
+. generate mujer = (sexo == 2) if inlist(sexo, 1, 2)   // -999/-99/-88 = sin da
+> to
+(9 missing values generated)
+
+. label define mujer_lbl 0 "Hombre" 1 "Mujer"
+
+. label values mujer mujer_lbl
+
+. label variable mujer "Jefa de hogar mujer"
+
+. 
+. rename gastot_d06_hd     gasto_salud
+
+. rename ing_total_hogar_hd ingreso
+
+. label variable gasto_salud "Gasto mensual del hogar en salud ($)"
+
+. label variable ingreso     "Ingreso total mensual del hogar ($)"
+
+. label variable edad        "Edad del jefe/a de hogar"
+
+. label variable npersonas   "Número de personas en el hogar"
+
+. 
+. misstable summarize isapre gasto_salud ingreso edad mujer npersonas macrozona
+>  fe
+                                                               Obs<.
+                                                +------------------------------
+               |                                | Unique
+      Variable |     Obs=.     Obs>.     Obs<.  | values        Min         Max
+  -------------+--------------------------------+------------------------------
+        isapre |     1,366              13,768  |      2          0           1
+         mujer |         9              15,125  |      2          0           1
+  -----------------------------------------------------------------------------
+
+. 
+. * Hogares con ingreso 0 o negativo: no se pueden comparar "a igual ingreso"
+. * (probables errores de registro o ingresos no declarados). Se marcan y se
+. * excluyen de la muestra de análisis.
+. count if ingreso <= 0
+  122
+
+. generate ing_invalido = (ingreso <= 0)
+
+. 
+. * Los hogares con gasto en salud = 0 SÍ se mantienen: no gastar en salud en
+. * el mes es un resultado real (y es más común en Fonasa), no un faltante.
+. count if gasto_salud == 0
+  2,835
+
+. 
+. 
+. * ============================================================
+. * 5. Valores extremos (outliers)
+. * ============================================================
+. * El gasto en salud y el ingreso tienen colas muy largas (hay hogares con más
+. * de $5 millones de gasto en salud en un mes: una hospitalización, por ejempl
+> o).
+. * Unos pocos hogares podrían mover mucho un promedio o una regresión.
+. * Decisión: NO se borran (son gastos reales), sino que se ACOTAN (winsorizar)
+. * al percentil `p_corte': los valores sobre ese percentil se reemplazan por
+. * el valor del percentil. Se guardan las dos versiones para comparar.
+. foreach v in gasto_salud ingreso {
+  2.     _pctile `v' if ing_invalido == 0, percentiles(`p_corte')
+  3.     local corte = r(r1)
+  4.     count if `v' > `corte' & !missing(`v') & ing_invalido == 0
+  5.     generate `v'_w = min(`v', `corte') if !missing(`v')
+  6.     label variable `v'_w "`: variable label `v'' (acotado al p`p_corte')"
+  7.     display "`v': valores sobre el p`p_corte' ($" %12.0fc `corte' ") acota
+> dos a ese valor"
+  8. }
+  75
+gasto_salud: valores sobre el p99.5 ($   1,382,704) acotados a ese valor
+  75
+ingreso: valores sobre el p99.5 ($  11,006,631) acotados a ese valor
+
+. generate ingreso_mill = ingreso_w / 1000000
+
+. label variable ingreso_mill "Ingreso del hogar (millones de $, acotado)"
+
+. 
+. 
+. * ============================================================
+. * 6. Unir el gasto en salud por tipo (merge 1:1 por hogar)
+. * ============================================================
+. merge 1:1 folio using `salud_tipo'
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                         2,835
+        from master                     2,835  (_merge==1)
+        from using                          0  (_merge==2)
+
+    matched                            12,299  (_merge==3)
+    -----------------------------------------
+
+. * _merge == 1: hogares sin ninguna compra de salud registrada -> gasto 0
+. * _merge == 2: no debería haber (todo hogar de la base de gastos está en pers
+> onas)
+. assert _merge != 2
+
+. foreach v of varlist g_* {
+  2.     replace `v' = 0 if _merge == 1
+  3. }
+(2,835 real changes made)
+(2,835 real changes made)
+(2,835 real changes made)
+(2,835 real changes made)
+(2,835 real changes made)
+
+. drop _merge
+
+. * Comprobación: la suma por tipo debería parecerse al gasto total en salud
+. * (no es idéntica porque gasto_salud viene imputado por el INE, "_hd").
+. egen g_suma = rowtotal(g_*)
+
+. correlate g_suma gasto_salud
+(obs=15,134)
+
+             |   g_suma gasto_~d
+-------------+------------------
+      g_suma |   1.0000
+ gasto_salud |   1.0000   1.0000
+
+
+. 
+. 
+. * ============================================================
+. * 7. Muestra de análisis y guardado
+. * ============================================================
+. generate muestra = !missing(isapre, gasto_salud, ingreso, edad, mujer, nperso
+> nas, macrozona) ///
+>     & ing_invalido == 0
+
+. label variable muestra "1 = entra al análisis"
+
+. tabulate muestra
+
+  1 = entra |
+         al |
+   análisis |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |      1,482        9.79        9.79
+          1 |     13,652       90.21      100.00
+------------+-----------------------------------
+      Total |     15,134      100.00
+
+. tabulate isapre if muestra == 1
+
+  Jefe/a de |
+      hogar |
+ afiliado a |
+     Isapre |      Freq.     Percent        Cum.
+------------+-----------------------------------
+     Fonasa |     10,596       77.62       77.62
+     Isapre |      3,056       22.38      100.00
+------------+-----------------------------------
+      Total |     13,652      100.00
+
+. 
+. * Primer descriptivo ponderado con el factor de expansión (representa a los h
+> ogares)
+. tabstat gasto_salud gasto_salud_w ingreso_w g_medicamentos g_ambulatorio ///
+>     if muestra == 1 [aweight = fe], ///
+>     by(isapre) statistics(mean p50 n) format(%12.0fc)
+
+Summary statistics: mean, p50, N
+  by categories of: isapre (Jefe/a de hogar afiliado a Isapre)
+
+isapre |  gasto_~d  gasto_~w  ingres~w  g_medi~s  g_ambu~o
+-------+--------------------------------------------------
+Fonasa |      83,358      81,972   1,132,677      33,533      33,568
+       |      32,721      32,721     929,000       7,075       3,042
+       |      10,596      10,596      10,596      10,596      10,596
+-------+--------------------------------------------------
+Isapre |     213,849     199,677   3,225,437      71,593      94,490
+       |     107,708     107,708   2,580,396      28,479      24,944
+       |       3,056       3,056       3,056       3,056       3,056
+-------+--------------------------------------------------
+ Total |     117,914     113,142   1,686,871      43,612      49,701
+       |      45,667      45,667   1,165,556      10,667       5,934
+       |      13,652      13,652      13,652      13,652      13,652
+----------------------------------------------------------
+
+. 
+. compress
+  variable isapre was float now byte
+  variable mujer was float now byte
+  variable ing_invalido was float now byte
+  variable muestra was float now byte
+  (181,608 bytes saved)
+
+. label data "IX EPF: hogares, gasto en salud y sistema de salud del jefe/a"
+
+. save "`salida'", replace
+file data/processed/hogares_salud.dta saved
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
+> conómico\Proyecto_Final\output/01_limpieza.log
+  log type:  text
+ closed on:  26 Nov 2026, 19:09:02
+-------------------------------------------------------------------------------
