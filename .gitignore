@@ -6,3 +6,4 @@ data/processed/*.dta
 *.tmp
 .Rhistory
 .Rproj.user
+data/processed/*.csv

@@ -3,7 +3,7 @@
        log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
 > conómico\Proyecto_Final\output/01_limpieza.log
   log type:  text
- opened on:  26 Nov 2026, 19:09:00
+ opened on:  26 Nov 2026, 19:18:43
 
 . 
 . * --- Parámetros de la limpieza (lo único que se edita) --------
@@ -118,7 +118,7 @@ xij variables:
 . tempfile salud_tipo
 
 . save `salud_tipo'
-file C:\Users\Crist\AppData\Local\Temp\ST_2c74_000001.tmp saved
+file C:\Users\Crist\AppData\Local\Temp\ST_2cb4_000001.tmp saved
 
 . 
 . 
@@ -401,10 +401,20 @@ Isapre |     213,849     199,677   3,225,437      71,593      94,490
 file data/processed/hogares_salud.dta saved
 
 . 
+. * Copia en CSV para R (03_figuras.R): así R no necesita paquetes extra para l
+> eer .dta
+. export delimited folio isapre gasto_salud gasto_salud_w ingreso ingreso_w g_*
+>  ///
+>     npersonas edad mujer macrozona fe muestra ///
+>     using "data/processed/hogares_salud.csv", replace nolabel
+(note: file data/processed/hogares_salud.csv not found)
+file data/processed/hogares_salud.csv saved
+
+. 
 . log close
       name:  <unnamed>
        log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
 > conómico\Proyecto_Final\output/01_limpieza.log
   log type:  text
- closed on:  26 Nov 2026, 19:09:02
+ closed on:  26 Nov 2026, 19:18:46
 -------------------------------------------------------------------------------

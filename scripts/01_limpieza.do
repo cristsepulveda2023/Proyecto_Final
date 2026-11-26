@@ -168,4 +168,9 @@ compress
 label data "IX EPF: hogares, gasto en salud y sistema de salud del jefe/a"
 save "`salida'", replace
 
+* Copia en CSV para R (03_figuras.R): así R no necesita paquetes extra para leer .dta
+export delimited folio isapre gasto_salud gasto_salud_w ingreso ingreso_w g_* ///
+    npersonas edad mujer macrozona fe muestra ///
+    using "data/processed/hogares_salud.csv", replace nolabel
+
 log close
