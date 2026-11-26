@@ -7,3 +7,4 @@ data/processed/*.dta
 .Rhistory
 .Rproj.user
 data/processed/*.csv
+Rplots.pdf

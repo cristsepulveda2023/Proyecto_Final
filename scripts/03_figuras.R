@@ -17,10 +17,25 @@ library(dplyr)
 library(tidyr)
 library(scales)
 
-# Si R quedó parado en scripts/, subir a la carpeta del proyecto
-if (!file.exists("data/processed/hogares_salud.csv") && file.exists("../data/processed/hogares_salud.csv")) {
-  setwd("..")
+# Pararse en la carpeta del proyecto (Proyecto_Final), esté donde esté R:
+# 1) si R quedó en scripts/, sube una carpeta;
+# 2) si se corre con "Source" en RStudio, usa la ubicación de este archivo.
+if (!file.exists("data/processed/hogares_salud.csv")) {
+  if (file.exists("../data/processed/hogares_salud.csv")) {
+    setwd("..")
+  } else {
+    ruta <- tryCatch(dirname(sys.frame(1)$ofile), error = function(e) NULL)
+    if (is.null(ruta) && requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {
+      ruta <- dirname(rstudioapi::getSourceEditorContext()$path)
+    }
+    if (!is.null(ruta) && nzchar(ruta)) setwd(file.path(ruta, ".."))
+  }
 }
+if (!file.exists("data/processed/hogares_salud.csv")) {
+  stop("No encuentro data/processed/hogares_salud.csv. Corre primero scripts/main.do en Stata ",
+       "y abre R en la carpeta Proyecto_Final (Session > Set Working Directory).")
+}
+cat("Carpeta de trabajo:", getwd(), "\n")
 dir.create("output/figuras", showWarnings = FALSE, recursive = TRUE)
 dir.create("output/tablas",  showWarnings = FALSE, recursive = TRUE)
 
@@ -81,6 +96,7 @@ fig1 <- ggplot(fig1_datos, aes(x = quintil, y = gasto, fill = sistema)) +
     caption = paste(fuente, "Gasto acotado al percentil 99,5.")
   ) +
   tema
+print(fig1)   # muestra la figura en el panel Plots de RStudio
 ggsave("output/figuras/fig1_gasto_por_quintil.png", fig1, width = 9, height = 5.5, dpi = 300, bg = "white")
 
 
@@ -117,6 +133,7 @@ fig2 <- ggplot(fig2_datos, aes(x = gasto, y = tipo, fill = sistema)) +
   tema +
   theme(panel.grid.major.x = element_line(color = "grey90"),
         panel.grid.major.y = element_blank())
+print(fig2)   # muestra la figura en el panel Plots de RStudio
 ggsave("output/figuras/fig2_composicion_gasto.png", fig2, width = 9, height = 5.5, dpi = 300, bg = "white")
 
 cat("Figuras guardadas en output/figuras/\n")
