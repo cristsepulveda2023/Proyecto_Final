@@ -1,0 +1,267 @@
+-------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
+> conómico\Proyecto_Final\output/02_modelo.log
+  log type:  text
+ opened on:  26 Nov 2026, 19:09:34
+
+. 
+. * --- Parámetros ------------------------------------------------
+. local datos     "data/processed/hogares_salud.dta"
+
+. local depvar    "gasto_salud_w"                          // gasto mensual en 
+> salud (acotado al p99.5)
+
+. local controles "ingreso_mill npersonas edad i.mujer i.macrozona"
+
+. local peso      "[pweight = fe]"                          // factor de expans
+> ión: resultados representativos
+
+. local tabla     "output/tablas/modelos.xlsx"
+
+. 
+. use "`datos'", clear
+(IX EPF: hogares, gasto en salud y sistema de salud del jefe/a)
+
+. keep if muestra == 1
+(1,482 observations deleted)
+
+. count
+  13,652
+
+. 
+. 
+. * ============================================================
+. * Modelos
+. * ============================================================
+. * m0: diferencia bruta Isapre - Fonasa (sin controles)
+. * m1: + ingreso del hogar (lo que más difiere entre ambos grupos)
+. * m2: + tamaño del hogar, edad y sexo del jefe/a, macrozona
+. * m3: robustez -> m2 con el gasto SIN acotar (¿cambian las conclusiones por l
+> os outliers?)
+. * Con pweight, Stata usa errores estándar robustos automáticamente.
+. regress `depvar' i.isapre `peso'
+(sum of wgt is 4,015,802.0153023)
+
+Linear regression                               Number of obs     =     13,652
+                                                F(1, 13650)       =     405.83
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.0731
+                                                Root MSE          =     1.8e+05
+
+------------------------------------------------------------------------------
+             |               Robust
+gasto_salu~w |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+      isapre |
+     Isapre  |     117705   5842.789    20.15   0.000     106252.3    129157.7
+       _cons |   81972.39    1863.17    44.00   0.000     78320.32    85624.46
+------------------------------------------------------------------------------
+
+. estimates store m0
+
+. regress `depvar' i.isapre ingreso_mill `peso'
+(sum of wgt is 4,015,802.0153023)
+
+Linear regression                               Number of obs     =     13,652
+                                                F(2, 13649)       =     281.89
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.1261
+                                                Root MSE          =     1.8e+05
+
+------------------------------------------------------------------------------
+             |               Robust
+gasto_salu~w |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+      isapre |
+     Isapre  |    52598.3   6419.599     8.19   0.000        40015     65181.6
+ingreso_mill |   31110.45   2056.032    15.13   0.000     27080.34    35140.55
+       _cons |    46734.3   2667.213    17.52   0.000      41506.2    51962.41
+------------------------------------------------------------------------------
+
+. estimates store m1
+
+. regress `depvar' i.isapre `controles' `peso'
+(sum of wgt is 4,015,802.0153023)
+
+Linear regression                               Number of obs     =     13,652
+                                                F(8, 13643)       =      86.75
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.1408
+                                                Root MSE          =     1.8e+05
+
+------------------------------------------------------------------------------
+             |               Robust
+gasto_salu~w |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+      isapre |
+     Isapre  |   65872.06   6572.273    10.02   0.000     52989.49    78754.62
+ingreso_mill |   29091.46   2119.121    13.73   0.000     24937.69    33245.23
+   npersonas |   9847.015   1419.285     6.94   0.000     7065.021    12629.01
+        edad |   1255.805   117.1115    10.72   0.000     1026.251     1485.36
+             |
+       mujer |
+      Mujer  |   8798.087   3743.275     2.35   0.019     1460.752    16135.42
+             |
+   macrozona |
+Gran Sant..  |   16528.55   4623.677     3.57   0.000     7465.504    25591.59
+     Centro  |   11612.35   4554.532     2.55   0.011     2684.842    20539.86
+        Sur  |   11478.54   5454.356     2.10   0.035     787.2518    22169.83
+             |
+       _cons |   -62441.7   9421.597    -6.63   0.000    -80909.33   -43974.07
+------------------------------------------------------------------------------
+
+. estimates store m2
+
+. regress gasto_salud i.isapre `controles' `peso'
+(sum of wgt is 4,015,802.0153023)
+
+Linear regression                               Number of obs     =     13,652
+                                                F(8, 13643)       =      59.80
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.1032
+                                                Root MSE          =     2.3e+05
+
+------------------------------------------------------------------------------
+             |               Robust
+ gasto_salud |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+      isapre |
+     Isapre  |   72842.02   9035.378     8.06   0.000     55131.43     90552.6
+ingreso_mill |   31654.51   3252.193     9.73   0.000     25279.77    38029.26
+   npersonas |   9418.233   1698.609     5.54   0.000     6088.725    12747.74
+        edad |    1346.04   136.9446     9.83   0.000      1077.61    1614.471
+             |
+       mujer |
+      Mujer  |   5413.081   4456.409     1.21   0.225    -3322.096    14148.26
+             |
+   macrozona |
+Gran Sant..  |   21307.88   5096.711     4.18   0.000     11317.63    31298.14
+     Centro  |   12492.59    4715.93     2.65   0.008     3248.713    21736.46
+        Sur  |   17313.25   7050.316     2.46   0.014     3493.656    31132.84
+             |
+       _cons |  -69044.29   10929.69    -6.32   0.000    -90467.99   -47620.59
+------------------------------------------------------------------------------
+
+. estimates store m3
+
+. 
+. estimates table m0 m1 m2 m3, keep(1.isapre ingreso_mill npersonas edad 1.muje
+> r _cons) ///
+>     b(%10.0f) se stats(N r2) stfmt(%5.3f)
+
+------------------------------------------------------------------
+    Variable |     m0           m1           m2           m3      
+-------------+----------------------------------------------------
+      isapre |
+     Isapre  |     117705        52598        65872        72842  
+             |       5843         6420         6572         9035  
+ingreso_mill |                   31110        29091        31655  
+             |                    2056         2119         3252  
+   npersonas |                                 9847         9418  
+             |                                 1419         1699  
+        edad |                                 1256         1346  
+             |                                  117          137  
+             |
+       mujer |
+      Mujer  |                                 8798         5413  
+             |                                 3743         4456  
+       _cons |      81972        46734       -62442       -69044  
+             |       1863         2667         9422        10930  
+-------------+----------------------------------------------------
+           N |      13652        13652        13652        13652  
+          r2 |      0.073        0.126        0.141        0.103  
+------------------------------------------------------------------
+                                                      legend: b/se
+
+. 
+. 
+. * ============================================================
+. * Coeficiente de Isapre en cada modelo, en pesos
+. * ============================================================
+. matrix T = J(4, 4, .)
+
+. matrix colnames T = coef_isapre ee ic95_inf ic95_sup
+
+. local i = 0
+
+. foreach m in m0 m1 m2 m3 {
+  2.     local ++i
+  3.     quietly estimates restore `m'
+  4.     matrix T[`i', 1] = _b[1.isapre]
+  5.     matrix T[`i', 2] = _se[1.isapre]
+  6.     matrix T[`i', 3] = _b[1.isapre] - invttail(e(df_r), 0.025) * _se[1.isa
+> pre]
+  7.     matrix T[`i', 4] = _b[1.isapre] + invttail(e(df_r), 0.025) * _se[1.isa
+> pre]
+  8.     display "`m': Isapre se asocia a $" %9.0fc _b[1.isapre] " más de gasto
+>  mensual en salud" ///
+>         " (IC 95%: $" %9.0fc T[`i', 3] " a $" %9.0fc T[`i', 4] ")"
+  9. }
+m0: Isapre se asocia a $  117,705 más de gasto mensual en salud (IC 95%: $  106
+> ,252 a $  129,158)
+m1: Isapre se asocia a $   52,598 más de gasto mensual en salud (IC 95%: $   40
+> ,015 a $   65,182)
+m2: Isapre se asocia a $   65,872 más de gasto mensual en salud (IC 95%: $   52
+> ,989 a $   78,755)
+m3: Isapre se asocia a $   72,842 más de gasto mensual en salud (IC 95%: $   55
+> ,131 a $   90,553)
+
+. matrix rownames T = m0_sin_controles m1_ingreso m2_completo m3_sin_acotar
+
+. matrix list T, format(%12.0f)
+
+T[4,4]
+              coef_isapre           ee     ic95_inf     ic95_sup
+m0_sin_con~s       117705         5843       106252       129158
+  m1_ingreso        52598         6420        40015        65182
+ m2_completo        65872         6572        52989        78755
+m3_sin_aco~r        72842         9035        55131        90553
+
+. 
+. * Importancia económica: el coeficiente de m2 como % del gasto medio en Fonas
+> a
+. quietly summarize `depvar' [aweight = fe] if isapre == 0     // summarize no 
+> acepta pweight; aweight da la misma media ponderada
+
+. local media_fonasa = r(mean)
+
+. quietly estimates restore m2
+
+. display "Gasto medio en salud, hogares Fonasa: $" %9.0fc `media_fonasa'
+Gasto medio en salud, hogares Fonasa: $   81,972
+
+. display "Diferencia de m2 como % de ese gasto: " %5.1f 100 * _b[1.isapre] / `
+> media_fonasa' " %"
+Diferencia de m2 como % de ese gasto:  80.4 %
+
+. 
+. 
+. * ============================================================
+. * Exportar la tabla a Excel
+. * ============================================================
+. putexcel set "`tabla'", replace sheet("isapre")
+Note: file will be replaced when the first putexcel command is issued
+
+. putexcel A1 = "modelo" B1 = "coef_isapre" C1 = "ee" D1 = "ic95_inf" E1 = "ic9
+> 5_sup"
+file output/tablas/modelos.xlsx saved
+
+. putexcel A2 = "m0 sin controles" A3 = "m1 + ingreso" A4 = "m2 completo" A5 = 
+> "m3 gasto sin acotar"
+file output/tablas/modelos.xlsx saved
+
+. putexcel B2 = matrix(T)
+file output/tablas/modelos.xlsx saved
+
+. display "Tabla exportada a `tabla'"
+Tabla exportada a output/tablas/modelos.xlsx
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
+> conómico\Proyecto_Final\output/02_modelo.log
+  log type:  text
+ closed on:  26 Nov 2026, 19:09:35
+-------------------------------------------------------------------------------
