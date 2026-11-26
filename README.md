@@ -48,25 +48,29 @@ número de integrantes, edad del jefe de hogar y macrozona?
 Proyecto_Final/
 ├── data/
 │   ├── raw/          bases originales de la EPF (se descargan solas; no se editan)
-│   └── processed/    hogares_salud.dta: una fila por hogar (la genera 01_limpieza.do)
+│   └── processed/    hogares_salud.dta y .csv: una fila por hogar (los genera 01_limpieza.do)
 ├── scripts/
 │   ├── main.do           corre todo en orden
 │   ├── 00_descargar.do   baja las bases del INE si faltan
 │   ├── 00_explorar.do    primera exploración (Hito 1)
 │   ├── 01_limpieza.do    limpieza → data/processed/
-│   └── 02_modelo.do      modelos → output/
+│   ├── 02_modelo.do      modelos → output/
+│   └── 03_figuras.R      figuras con ggplot2 → output/figuras/
 ├── output/
 │   ├── 0X_*.log          bitácora de cada script
-│   ├── tablas/modelos.xlsx
-│   └── figuras/          (Hito 3: 03_figuras.R)
+│   ├── tablas/           modelos.xlsx y datos de cada figura (.csv)
+│   └── figuras/          fig1_gasto_por_quintil.png, fig2_composicion_gasto.png
 └── propuesta/        propuesta del Hito 1
 ```
 
 ## Cómo reproducir
 
-1. Abrir Stata (14.1 o superior) en la carpeta `Proyecto_Final`.
-2. Correr `scripts/main.do`. Descarga las bases del INE si no están (~255 MB, unos
-   minutos la primera vez) y corre `00` → `01` → `02`.
+1. **Stata** (14.1 o superior), parado en la carpeta `Proyecto_Final`: correr
+   `scripts/main.do`. Descarga las bases del INE si no están (~255 MB, unos minutos
+   la primera vez) y corre `00` → `01` → `02`.
+2. **R** (con `ggplot2`, `dplyr`, `tidyr` y `scales`), parado en la misma carpeta:
+   correr `scripts/03_figuras.R` (en RStudio: abrir y *Source*; o `Rscript scripts/03_figuras.R`).
+   Lee `data/processed/hogares_salud.csv`, que deja el paso 1.
 
 Probado desde una copia limpia del repositorio, sin datos: corre completo y da los
 mismos resultados.
@@ -78,7 +82,7 @@ mismos resultados.
 | `00_descargar.do`, `00_explorar.do` | Stata | Descarga y primera exploración de las bases. |
 | `01_limpieza.do` | Stata | Une bases de distinto nivel (gastos por producto → hogar con `collapse` + `reshape`; `merge 1:1` por hogar); trata faltantes y outliers. |
 | `02_modelo.do` | Stata | Regresión con categóricas (`i.`) y factor de expansión (`pweight`); tabla con `putexcel`. |
-| `03_figuras.R` (Hito 3) | R | Figuras con `ggplot2`, con más control del diseño (lo trabajado en la T4). |
+| `03_figuras.R` | R | Figuras con `ggplot2`: más control del diseño (títulos con el hallazgo, ejes en pesos, colores), lo trabajado en la T4. Stata le entrega a R la base limpia en CSV. |
 
 ## Limpieza: decisiones y justificación
 
@@ -113,8 +117,20 @@ factor de expansión. Errores estándar robustos.
   de bolsillo en salud, cerca de un **80 %** del gasto medio de un hogar en Fonasa ($81.972).
 - Es una **asociación**: los hogares eligen su sistema de salud.
 
+## Figuras (R)
+
+**Figura 1** · `output/figuras/fig1_gasto_por_quintil.png`: en **todos** los quintiles
+de ingreso, los hogares en Isapre gastan más en salud que los de Fonasa (por ejemplo,
+Q3: $113.000 vs $86.000; Q5: $251.000 vs $170.000). Ojo: en Q1 hay solo 125 hogares en
+Isapre, así que ese promedio es poco preciso.
+
+**Figura 2** · `output/figuras/fig2_composicion_gasto.png`: la mayor diferencia está en
+**consultas y atención ambulatoria** ($94.500 vs $33.600 al mes), seguida de
+medicamentos ($71.600 vs $33.500) y servicios hospitalarios ($30.300 vs $6.200).
+
+
 ## Declaración de autoría y uso de IA
 - Herramienta utilizada: Claude (Claude Code)
-- Para qué la usé: elegir una pregunta de salud que se pueda responder con datos de la INE; redactar la propuesta y este README; escribir los scripts de descarga, limpieza y modelo, y probarlos.
+- Para qué la usé: elegir una pregunta de salud que se pueda responder con datos de la INE; redactar la propuesta y este README; escribir los scripts de descarga, limpieza, modelo (Stata) y figuras (R), y probarlos.
 - Qué hice yo: ____ (completar)
 - Verificación: confirmo que entiendo y puedo explicar todo lo que entrego.
