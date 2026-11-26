@@ -3,22 +3,28 @@
        log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
 > conómico\Proyecto_Final\output/00_explorar.log
   log type:  text
- opened on:  17 Nov 2026, 21:29:24
+ opened on:  26 Nov 2026, 19:26:24
 
 . 
-. * --- Base de personas ----------------------------------------
+. 
+. * ------------------------------------------------------------
+. * PASO 1. Base de personas: ¿qué tiene y dónde están las variables clave?
+. * ------------------------------------------------------------
 . use "data/raw/base-personas-ix-epf-stata.dta", clear
 
-. describe, short
+. describe, short                               // cuántas filas (personas) y c
+> olumnas tiene
 
 Contains data from data/raw/base-personas-ix-epf-stata.dta
   obs:        44,688                          
  vars:           314                          29 Feb 2024 11:10
 Sorted by: 
 
-. * Buscar las variables clave por su etiqueta (lookfor no da error si no encue
-> ntra nada)
-. lookfor salud previsi isapre fonasa
+. 
+. * lookfor busca palabras en el nombre y en la etiqueta de las variables.
+. * Sirve cuando hay 314 variables y no sabemos cómo se llama cada una.
+. lookfor salud previsi isapre fonasa           // -> sp02: tipo de sistema de 
+> salud
 
               storage   display    value
 variable name   type    format     label      variable label
@@ -69,7 +75,8 @@ ot12            long    %10.0g     ot12       En el mes pasado, ¿cuánto pagó
 ot14            long    %10.0g     ot14       En el mes pasado, ¿cuánto pagó
                                                 por cotizaciones previsionales?
 
-. lookfor ingreso
+. lookfor ingreso                               // -> ing_total_hogar_hd: ingre
+> so del hogar
 
               storage   display    value
 variable name   type    format     label      variable label
@@ -298,7 +305,8 @@ ip03            byte    %10.0g     ip03       En el mes pasado, ¿recibió o
                                                 debería haber recibido ingresos
                                                 por arriendo de maq
 
-. lookfor folio hogar parentesco jefe
+. lookfor folio hogar parentesco jefe           // -> folio: hogar; parentesco:
+>  relación con el jefe/a
 
               storage   display    value
 variable name   type    format     label      variable label
@@ -413,7 +421,7 @@ ite10           double  %10.0g     ite10      Valor estimado de productos y
                                                 servicios entregados a otros
                                                 hogares en el último
 
-. lookfor factor expansi edad sexo macrozona
+. lookfor factor expansi edad sexo macrozona    // -> fe: factor de expansión
 
               storage   display    value
 variable name   type    format     label      variable label
@@ -426,7 +434,8 @@ edad            int     %10.0g     edad       Edad de la persona
 petg            byte    %20.0g     petg       Población en edad de trabajar
 ing_propiedad   long    %10.0g                Ingresos de propiedades
 
-. describe ing_total_hog*, fullnames
+. describe ing_total_hog*, fullnames            // nombres completos (Stata los
+>  abrevia con ~)
 
               storage   display    value
 variable name   type    format     label      variable label
@@ -442,7 +451,8 @@ ing_total_hogar_hd_ai
                                                 por HD (con arriendo imputado)
 
 . 
-. * Cuántos hogares hay: folio identifica al hogar
+. * ¿Cuántos hogares hay? folio identifica al hogar: sus valores únicos = hogar
+> es.
 . codebook folio, compact
 
 Variable     Obs Unique  Mean  Min  Max  Label
@@ -450,9 +460,13 @@ Variable     Obs Unique  Mean  Min  Max  Label
 folio      44688  15134     .    .    .  Identificador de hogar
 -------------------------------------------------------------------------------
 
+. * Qué deberías ver: 44.688 personas en 15.134 hogares.
 . 
-. * Sistema de salud del sustentador/a del hogar (parentesco == 1 = jefe de hog
-> ar)
+. 
+. * ------------------------------------------------------------
+. * PASO 2. Primer vistazo a la pregunta
+. * ------------------------------------------------------------
+. * Sistema de salud del jefe/a de hogar (parentesco == 1), con los missing.
 . tabulate sp02 if parentesco == 1, missing
 
  Tipo de sistema de salud al cual se |
@@ -473,9 +487,8 @@ Sistema de salud de FF.AA.y de Orden |        371        2.45       79.30
                                Total |     15,134      100.00
 
 . 
-. * Primer vistazo a la pregunta: gasto mensual del hogar en salud (división 06
-> )
-. * e ingreso del hogar, según el sistema de salud del jefe de hogar
+. * Gasto mensual del hogar en salud (gastot_d06_hd, división 06 de la CCIF) e
+. * ingreso del hogar, por sistema de salud. Sin ponderar: es solo un vistazo.
 . tabstat gastot_d06_hd ing_total_hog*_hd if parentesco == 1, ///
 >     by(sp02) stat(mean p50 n) format(%12.0fc)
 
@@ -535,7 +548,14 @@ Otro sistema de  |      89,383   1,828,666
 --------------------------------------
 
 . 
-. * --- Base de gastos ------------------------------------------
+. 
+. * ------------------------------------------------------------
+. * PASO 3. Base de gastos y clasificador CCIF
+. * ------------------------------------------------------------
+. * La base de gastos tiene una fila por producto comprado por cada hogar; la
+. * columna d es la división CCIF (06 = Salud). El clasificador CCIF traduce ca
+> da
+. * código a su nombre (glosa).
 . use "data/raw/base-gastos-ix-epf-stata.dta", clear
 
 . describe, short
@@ -632,7 +652,6 @@ Sorted by:
      +--------------------------------------------------------------+
 
 . 
-. * --- Clasificador CCIF ---------------------------------------
 . use "data/raw/ccif-ix-epf-stata.dta", clear
 
 . describe, short
@@ -730,5 +749,5 @@ Sorted by:
        log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
 > conómico\Proyecto_Final\output/00_explorar.log
   log type:  text
- closed on:  17 Nov 2026, 21:29:25
+ closed on:  26 Nov 2026, 19:26:26
 -------------------------------------------------------------------------------

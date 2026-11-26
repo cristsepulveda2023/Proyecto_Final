@@ -13,6 +13,7 @@ if _rc != 0 {
     cd ..
 }
 
+* Si Stata quedó en scripts/, sube a Proyecto_Final; crea data/raw/ si no existe.
 capture mkdir "data"
 capture mkdir "data/raw"
 
@@ -20,6 +21,9 @@ local base "https://www.ine.gob.cl/docs/default-source/encuesta-de-presupuestos-
 local archivos   "base-personas-ix-epf-stata.dta base-gastos-ix-epf-stata.dta ccif-ix-epf-stata.dta"
 local versiones  "ba34a5ee_12 27bebde3_8 130d900c_6"     // parámetro sfvrsn de cada enlace del INE
 
+* Para cada archivo: si ya está en data/raw/, no hace nada; si falta, lo baja.
+* copy descarga desde una dirección web y guarda el archivo tal cual (sin editarlo).
+* El parámetro sfvrsn identifica la versión del archivo en el sitio del INE.
 local i = 0
 foreach f of local archivos {
     local ++i
@@ -33,3 +37,7 @@ foreach f of local archivos {
         copy "`base'/`f'?sfvrsn=`v'&download=true" "data/raw/`f'"
     }
 }
+
+* Qué deberías ver: "Ya existe: ..." para cada archivo (si ya estaban), o
+* "Descargando ..." la primera vez. Si falla la descarga, revisar la conexión
+* o bajar los archivos a mano desde la página del INE (enlaces en el README).

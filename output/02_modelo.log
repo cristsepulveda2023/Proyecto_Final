@@ -3,10 +3,11 @@
        log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
 > conómico\Proyecto_Final\output/02_modelo.log
   log type:  text
- opened on:  26 Nov 2026, 19:09:34
+ opened on:  26 Nov 2026, 19:26:27
 
 . 
-. * --- Parámetros ------------------------------------------------
+. * Parámetros: si se quiere cambiar la variable o los controles, se cambia aqu
+> í.
 . local datos     "data/processed/hogares_salud.dta"
 
 . local depvar    "gasto_salud_w"                          // gasto mensual en 
@@ -20,6 +21,17 @@
 . local tabla     "output/tablas/modelos.xlsx"
 
 . 
+. * pweight = "probability weight": cada hogar pesa según cuántos hogares del p
+> aís
+. * representa (fe). Así los coeficientes describen a los hogares de Chile urba
+> no
+. * y no solo a la muestra. Con pweight, Stata usa errores estándar robustos.
+. 
+. 
+. * ------------------------------------------------------------
+. * PASO 1. Cargar la base limpia
+. * ------------------------------------------------------------
+. * Se usa solo la muestra de análisis (la misma de las figuras de R).
 . use "`datos'", clear
 (IX EPF: hogares, gasto en salud y sistema de salud del jefe/a)
 
@@ -29,17 +41,27 @@
 . count
   13,652
 
+. * Qué deberías ver: 13.652 hogares.
 . 
 . 
-. * ============================================================
-. * Modelos
-. * ============================================================
-. * m0: diferencia bruta Isapre - Fonasa (sin controles)
-. * m1: + ingreso del hogar (lo que más difiere entre ambos grupos)
-. * m2: + tamaño del hogar, edad y sexo del jefe/a, macrozona
-. * m3: robustez -> m2 con el gasto SIN acotar (¿cambian las conclusiones por l
-> os outliers?)
-. * Con pweight, Stata usa errores estándar robustos automáticamente.
+. * ------------------------------------------------------------
+. * PASO 2. Los modelos
+. * ------------------------------------------------------------
+. * Se estiman 4 regresiones, agregando controles de a poco, para ver cómo
+. * cambia la diferencia Isapre - Fonasa:
+. *   m0: sin controles. Es la diferencia "bruta" de promedios.
+. *   m1: + ingreso del hogar. ¿Cuánto de la brecha se debe a que los hogares e
+> n
+. *       Isapre tienen más plata?
+. *   m2: + tamaño del hogar, edad y sexo del jefe/a, macrozona. Es el modelo
+. *       principal: compara hogares parecidos en todo eso.
+. *   m3: robustez. Igual que m2, pero con el gasto SIN acotar. Si da parecido,
+. *       la conclusión no depende de cómo tratamos los outliers.
+. * i.isapre e i.macrozona: el "i." le dice a Stata que son categorías y crea u
+> na
+. * dummy por categoría (la base de comparación es Fonasa y la macrozona Norte)
+> .
+. * estimates store guarda cada modelo con un nombre para compararlos después.
 . regress `depvar' i.isapre `peso'
 (sum of wgt is 4,015,802.0153023)
 
@@ -146,6 +168,7 @@ Gran Sant..  |   21307.88   5096.711     4.18   0.000     11317.63    31298.14
 . estimates store m3
 
 . 
+. * Tabla comparativa: coeficiente arriba y error estándar abajo, más N y R².
 . estimates table m0 m1 m2 m3, keep(1.isapre ingreso_mill npersonas edad 1.muje
 > r _cons) ///
 >     b(%10.0f) se stats(N r2) stfmt(%5.3f)
@@ -174,11 +197,25 @@ ingreso_mill |                   31110        29091        31655
 ------------------------------------------------------------------
                                                       legend: b/se
 
+. * Cómo leer cada coeficiente de m2 (todos en pesos al mes, con lo demás igual
+> ):
+. *   1.isapre      = cuánto más gasta un hogar en Isapre que uno en Fonasa
+. *   ingreso_mill  = cuánto más gasta por cada millón de pesos más de ingreso
+. *   npersonas     = cuánto más gasta por cada integrante adicional
+. *   edad          = cuánto más gasta por cada año más de edad del jefe/a
+. *   1.mujer       = diferencia si la jefa de hogar es mujer
+. * El R² (~0,14) es bajo, lo normal en datos de hogares: el gasto en salud
+. * depende mucho de cosas que no observamos (enfermarse o no ese mes).
 . 
 . 
-. * ============================================================
-. * Coeficiente de Isapre en cada modelo, en pesos
-. * ============================================================
+. * ------------------------------------------------------------
+. * PASO 3. El coeficiente de Isapre en cada modelo, con su intervalo
+. * ------------------------------------------------------------
+. * Se arma una matriz con una fila por modelo y 4 columnas: coeficiente, error
+. * estándar e intervalo de confianza del 95 %. El intervalo se calcula como
+. * coeficiente ± t crítico × error estándar (invttail da el t crítico).
+. * _b[1.isapre] y _se[1.isapre] se leen del modelo restaurado, no se copian a 
+> mano.
 . matrix T = J(4, 4, .)
 
 . matrix colnames T = coef_isapre ee ic95_inf ic95_sup
@@ -219,8 +256,13 @@ m0_sin_con~s       117705         5843       106252       129158
 m3_sin_aco~r        72842         9035        55131        90553
 
 . 
-. * Importancia económica: el coeficiente de m2 como % del gasto medio en Fonas
-> a
+. 
+. * ------------------------------------------------------------
+. * PASO 4. ¿Es una diferencia importante? (importancia económica)
+. * ------------------------------------------------------------
+. * Que un coeficiente sea "significativo" no dice si es grande. Para juzgarlo,
+. * se compara con el gasto medio de un hogar en Fonasa: ¿la diferencia es poco
+. * o mucho respecto de lo que gasta un hogar típico?
 . quietly summarize `depvar' [aweight = fe] if isapre == 0     // summarize no 
 > acepta pweight; aweight da la misma media ponderada
 
@@ -237,9 +279,11 @@ Diferencia de m2 como % de ese gasto:  80.4 %
 
 . 
 . 
-. * ============================================================
-. * Exportar la tabla a Excel
-. * ============================================================
+. * ------------------------------------------------------------
+. * PASO 5. Exportar la tabla a Excel
+. * ------------------------------------------------------------
+. * La tabla se genera con código (putexcel), nunca copiada a mano: si cambian
+. * los datos o los controles, se vuelve a correr y la tabla se actualiza sola.
 . putexcel set "`tabla'", replace sheet("isapre")
 Note: file will be replaced when the first putexcel command is issued
 
@@ -263,5 +307,5 @@ Tabla exportada a output/tablas/modelos.xlsx
        log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
 > conómico\Proyecto_Final\output/02_modelo.log
   log type:  text
- closed on:  26 Nov 2026, 19:09:35
+ closed on:  26 Nov 2026, 19:26:28
 -------------------------------------------------------------------------------
