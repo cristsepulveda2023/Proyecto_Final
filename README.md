@@ -3,7 +3,7 @@
 **Proyecto final · Fundamentos de Programación para Análisis Económico · UdeC-EAN · 2026-2**
 Equipo: Cristóbal Sepúlveda
 
-> Estado: **Hito 1 (propuesta)**. El repositorio irá creciendo con cada hito.
+> Estado: **Hito 2 (avance)**: limpieza y primer modelo corriendo. El repositorio irá creciendo con cada hito.
 > La propuesta está en [`propuesta/propuesta.pdf`](propuesta/propuesta.pdf).
 
 ## Pregunta
@@ -29,8 +29,8 @@ número de integrantes, edad del jefe de hogar y macrozona?
 | [`ccif-ix-epf-stata.dta`](https://www.ine.gob.cl/docs/default-source/encuesta-de-presupuestos-familiares/bbdd/ix-epf-(octubre-2021---septiembre-2022)/ccif-ix-epf-stata.dta?sfvrsn=130d900c_6&download=true) | 0,3 MB | Clasificador CCIF: 1.666 códigos |
 
 > **Las bases no están en el repositorio** porque pesan más de lo que GitHub acepta
-> (máximo 100 MB por archivo). Para reproducir, descárgalas con los enlaces de la
-> tabla y déjalas en `data/raw/` con esos nombres, sin editarlas.
+> (máximo 100 MB por archivo). No hay que bajarlas a mano: `scripts/00_descargar.do`
+> las descarga desde el INE a `data/raw/` si no están, sin editarlas.
 
 **Variables clave** (base de personas; `folio` identifica al hogar):
 
@@ -47,33 +47,74 @@ número de integrantes, edad del jefe de hogar y macrozona?
 ```
 Proyecto_Final/
 ├── data/
-│   ├── raw/          bases originales de la EPF (sin editar)
-│   └── processed/    base de hogares limpia que generan los scripts
-├── scripts/          scripts numerados: 00_explorar.do → 01_limpieza.do → 02_modelo.do → 03_figuras.R
+│   ├── raw/          bases originales de la EPF (se descargan solas; no se editan)
+│   └── processed/    hogares_salud.dta: una fila por hogar (la genera 01_limpieza.do)
+├── scripts/
+│   ├── main.do           corre todo en orden
+│   ├── 00_descargar.do   baja las bases del INE si faltan
+│   ├── 00_explorar.do    primera exploración (Hito 1)
+│   ├── 01_limpieza.do    limpieza → data/processed/
+│   └── 02_modelo.do      modelos → output/
 ├── output/
-│   ├── figuras/
-│   └── tablas/
+│   ├── 0X_*.log          bitácora de cada script
+│   ├── tablas/modelos.xlsx
+│   └── figuras/          (Hito 3: 03_figuras.R)
 └── propuesta/        propuesta del Hito 1
 ```
+
+## Cómo reproducir
+
+1. Abrir Stata (14.1 o superior) en la carpeta `Proyecto_Final`.
+2. Correr `scripts/main.do`. Descarga las bases del INE si no están (~255 MB, unos
+   minutos la primera vez) y corre `00` → `01` → `02`.
+
+Probado desde una copia limpia del repositorio, sin datos: corre completo y da los
+mismos resultados.
 
 ## Reparto R / Stata
 
 | Etapa | Herramienta | Por qué |
 |---|---|---|
-| `00_explorar.do` | Stata | Primera exploración: abre las bases y ubica las variables clave. |
-| `01_limpieza.do` | Stata | Une bases de distinto nivel (gastos → hogar con `collapse`; personas → jefe de hogar) con `merge`; trata faltantes y outliers. |
-| `02_modelo.do` | Stata | Regresión con categóricas (`i.`) y factor de expansión; tabla con `esttab`. |
-| `03_figuras.R` | R | Figuras con `ggplot2`, con más control del diseño (lo trabajado en la T4). |
+| `00_descargar.do`, `00_explorar.do` | Stata | Descarga y primera exploración de las bases. |
+| `01_limpieza.do` | Stata | Une bases de distinto nivel (gastos por producto → hogar con `collapse` + `reshape`; `merge 1:1` por hogar); trata faltantes y outliers. |
+| `02_modelo.do` | Stata | Regresión con categóricas (`i.`) y factor de expansión (`pweight`); tabla con `putexcel`. |
+| `03_figuras.R` (Hito 3) | R | Figuras con `ggplot2`, con más control del diseño (lo trabajado en la T4). |
 
-## Cómo reproducir
+## Limpieza: decisiones y justificación
 
-1. Descargar las tres bases con los enlaces de la tabla de Datos y dejarlas en `data/raw/`.
-2. Abrir Stata parado en la carpeta del proyecto y correr los scripts en orden: `00` → `01` → `02` → `03`.
+| Decisión | Hogares | Por qué |
+|---|---:|---|
+| Una fila por hogar: el sustentador/a (`parentesco == 1`) | 15.134 | La pregunta es sobre el hogar; el sistema de salud se toma del jefe/a. |
+| `isapre = 1` si `sp02 == 7`; `= 0` si Fonasa A–D o «no sabe qué grupo» (`sp02` 1–5) | 3.072 / 10.696 | Es la comparación de la pregunta. |
+| Se excluyen FF.AA. y de Orden (371) y Otro sistema (61) | 432 | Sistemas con reglas propias; mezclarlos confunde la comparación. |
+| Se excluyen «No sabe / No responde / No aplica» en `sp02` | 934 | No sabemos su sistema de salud. |
+| Se excluyen hogares con ingreso ≤ 0 | 122 | No se pueden comparar «a igual ingreso»; probables errores o ingresos no declarados. |
+| Se **mantienen** hogares con gasto en salud = 0 | 2.835 | No gastar en el mes es un resultado real, no un faltante. |
+| Gasto e ingreso **acotados** (winsorizados) al percentil 99,5 | 75 c/u | Colas muy largas (gastos de más de $5 millones en un mes). No se borran: el valor se reemplaza por el del p99,5 ($1.382.704 en gasto; $11.006.631 en ingreso). El modelo `m3` repite el análisis sin acotar. |
+| Gasto por tipo (medicamentos, ambulatorio, hospitalario, exámenes) desde la base de gastos, unido con `merge 1:1 folio` | — | Para describir en qué gastan. Su suma correlaciona 0,996 con el total del INE. |
 
-*(Se completa a medida que existan los scripts.)*
+**Muestra de análisis:** 13.652 hogares (10.596 Fonasa y 3.056 Isapre).
+
+## Primeros resultados (Hito 2)
+
+Gasto mensual del hogar en salud sobre Isapre (1) vs Fonasa (0), ponderado con el
+factor de expansión. Errores estándar robustos.
+
+| Modelo | Controles | Isapre vs Fonasa | IC 95 % |
+|---|---|---:|---|
+| `m0` | ninguno | +$117.705 | $106.252 a $129.158 |
+| `m1` | + ingreso del hogar | +$52.598 | $40.015 a $65.182 |
+| `m2` | + tamaño del hogar, edad y sexo del jefe/a, macrozona | **+$65.872** | $52.989 a $78.755 |
+| `m3` | `m2` con el gasto sin acotar | +$72.842 | $55.131 a $90.553 |
+
+- La diferencia bruta se reduce a menos de la mitad al controlar por ingreso: buena parte
+  de la brecha se explica porque los hogares en Isapre tienen más ingresos.
+- Con todos los controles, estar en Isapre se asocia a unos **$65.900 más al mes** de gasto
+  de bolsillo en salud, cerca de un **80 %** del gasto medio de un hogar en Fonasa ($81.972).
+- Es una **asociación**: los hogares eligen su sistema de salud.
 
 ## Declaración de autoría y uso de IA
 - Herramienta utilizada: Claude (Claude Code)
-- Para qué la usé: elegir una pregunta de salud que se pueda responder con datos de la INE, y redactar la propuesta y este README a partir de la pauta del proyecto.
+- Para qué la usé: elegir una pregunta de salud que se pueda responder con datos de la INE; redactar la propuesta y este README; escribir los scripts de descarga, limpieza y modelo, y probarlos.
 - Qué hice yo: ____ (completar)
 - Verificación: confirmo que entiendo y puedo explicar todo lo que entrego.
