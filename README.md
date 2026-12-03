@@ -43,6 +43,8 @@ número de integrantes, edad del jefe de hogar y macrozona?
 | `fe` | Factor de expansión | Ponderador |
 
 ## Estructura
+
+```
 Proyecto_Final/
 ├── data/
 │ ├── raw/ bases originales de la EPF (se descargan solas; no se editan)
@@ -53,18 +55,20 @@ Proyecto_Final/
 │ ├── 00_explorar.do primera exploración (Hito 1)
 │ ├── 01_limpieza.do limpieza → data/processed/
 │ ├── 02_modelo.do modelos → output/
-│ └── 03_figuras.R figuras con ggplot2 → output/figuras/
+│ ├── 03_figuras.R figuras con ggplot2 → output/figuras/
+│ └── 04_exportar_tabla_latex.do tabla de modelos en LaTeX → output/tablas/
 ├── output/
 │ ├── 0X_*.log bitácora de cada script
-│ ├── tablas/ modelos.xlsx y datos de cada figura (.csv)
+│ ├── tablas/ modelos.xlsx, modelos_latex.tex y datos de cada figura (.csv)
 │ └── figuras/ fig1_gasto_por_quintil.png, fig2_composicion_gasto.png
 └── propuesta/ propuesta del Hito 1
+```
 
 ## Cómo reproducir
 
 1. **Stata** (14.1 o superior), parado en la carpeta `Proyecto_Final`: correr
    `scripts/main.do`. Descarga las bases del INE si no están (~255 MB, unos minutos
-   la primera vez) y corre `00` → `01` → `02`.
+   la primera vez) y corre `00` → `01` → `02` → `04`.
 2. **R** (con `ggplot2`, `dplyr`, `tidyr` y `scales`), parado en la misma carpeta:
    correr `scripts/03_figuras.R` (en RStudio: abrir y *Source*; o `Rscript scripts/03_figuras.R`).
    Lee `data/processed/hogares_salud.csv`, que deja el paso 1.
@@ -79,6 +83,7 @@ mismos resultados.
 | `00_descargar.do`, `00_explorar.do` | Stata | Descarga y primera exploración de las bases. |
 | `01_limpieza.do` | Stata | Une bases de distinto nivel (gastos por producto → hogar con `collapse` + `reshape`; `merge 1:1` por hogar); trata faltantes y outliers. |
 | `02_modelo.do` | Stata | Regresión con categóricas (`i.`) y factor de expansión (`pweight`); tabla con `putexcel`. |
+| `04_exportar_tabla_latex.do` | Stata | Escribe la tabla de los modelos m0–m3 directo en LaTeX (`file write`), para insertarla en el informe con `\input{}` sin copiar números a mano. |
 | `03_figuras.R` | R | Figuras con `ggplot2`: más control del diseño (títulos con el hallazgo, ejes en pesos, colores), lo trabajado en la T4. Stata le entrega a R la base limpia en CSV. |
 
 ## Limpieza: decisiones y justificación
@@ -113,6 +118,8 @@ factor de expansión. Errores estándar robustos.
 - Con todos los controles, estar en Isapre se asocia a unos **$65.900 más al mes** de gasto
   de bolsillo en salud, cerca de un **80 %** del gasto medio de un hogar en Fonasa ($81.972).
 - Es una **asociación**: los hogares eligen su sistema de salud.
+
+La misma tabla, en formato LaTeX para el informe, está en `output/tablas/modelos_latex.tex` (la genera `04_exportar_tabla_latex.do`).
 
 ## Figuras (R)
 
