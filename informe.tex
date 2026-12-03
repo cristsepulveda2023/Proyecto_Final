@@ -1,0 +1,553 @@
+% ============================================================
+% Archivo principal LaTeX. 
+% ============================================================
+
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------
+% Paquetes y configuración general
+% ------------------------------------------------------------
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\usepackage{csquotes}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{xurl}
+
+% Colores institucionales sobrios
+\definecolor{UdeCAzul}{HTML}{203D68}
+\definecolor{UdeCOro}{HTML}{D6A128}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=UdeCAzul,
+    urlcolor=UdeCAzul,
+    citecolor=UdeCAzul,
+    pdftitle={Gasto de bolsillo en salud: Fonasa e Isapre en la IX EPF},
+    pdfauthor={Cristóbal Sepúlveda y Eduardo Guerrero}
+}
+
+\setlength{\parindent}{1.2cm}
+\setlength{\parskip}{0.15em}
+\captionsetup{font=small,labelfont=bf}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Proyecto final · FPPE}
+\rhead{UdeC-EAN · 2026}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\emergencystretch=3em
+
+% Comando auxiliar para notas bajo figuras y tablas
+\newcommand{\fuente}[1]{\vspace{0.15cm}\begin{flushleft}\footnotesize\textit{Fuente:} #1\end{flushleft}}
+
+\begin{document}
+
+% ------------------------------------------------------------
+% Portada
+% ------------------------------------------------------------
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+    {\Large\textcolor{UdeCAzul}{UNIVERSIDAD DE CONCEPCIÓN}}\\[0.2cm]
+    {\large Escuela de Administración y Negocios · Campus Chillán}\\[1.6cm]
+
+    {\color{UdeCOro}\rule{\textwidth}{1.5pt}}\\[0.7cm]
+    {\huge\bfseries Gasto de bolsillo en salud de los hogares:\\[0.2cm]
+    Fonasa e Isapre en la IX EPF}\\[0.6cm]
+    {\color{UdeCOro}\rule{\textwidth}{1.5pt}}\\[1.4cm]
+
+    {\Large Informe Final}\\[1.2cm]
+
+    \begin{tabular}{>{\bfseries}rl}
+        Integrantes: & Cristóbal Sepúlveda \\
+                    & Eduardo Guerrero \\
+        Asignatura: & Fundamentos de Programación para Análisis Económico \\
+        Docente: & Ariel Soto \\
+        Período: & Segundo semestre de 2026 \\
+    \end{tabular}
+
+    \vfill
+    Chillán, Chile\\
+    3 de diciembre de 2026
+\end{titlepage}
+
+\pagenumbering{roman}
+\begin{abstract}
+\noindent\textbf{Resumen.} Este estudio compara el gasto mensual de bolsillo en salud de los hogares cuyo sustentador principal está afiliado a Isapre con el de aquellos afiliados a Fonasa, utilizando la IX Encuesta de Presupuestos Familiares del INE, levantada entre octubre de 2021 y septiembre de 2022. La unidad de análisis es el hogar y las estimaciones utilizan el factor de expansión de la encuesta. Se construye una muestra de 13.652 hogares y se estiman regresiones ponderadas que incorporan progresivamente el ingreso, el tamaño del hogar, la edad, el sexo del sustentador y la macrozona. En la especificación principal, la afiliación a Isapre se asocia con \$65.872 adicionales de gasto mensual en salud, con un intervalo de confianza del 95\% entre \$52.989 y \$78.755. El resultado se mantiene al utilizar el gasto sin acotar. La relación es asociativa y no causal, debido a la selección de los hogares en cada sistema y a la ausencia de controles directos por estado de salud.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} gasto de bolsillo; Fonasa; Isapre; hogares; IX EPF.
+
+\newpage
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+% ============================================================
+\section{Introducción}
+% ============================================================
+
+El gasto de bolsillo en salud representa los desembolsos que realizan los
+hogares para financiar bienes y servicios relacionados con la atención
+sanitaria. Su magnitud puede variar entre hogares debido a diferencias de
+ingreso, tamaño familiar, composición demográfica, necesidades de atención
+y sistema de aseguramiento. Por ello, comparar el gasto entre hogares de
+Fonasa e Isapre requiere considerar que ambos grupos pueden presentar
+características distintas incluso antes de observar cuánto gastan.
+
+La pregunta que organiza este proyecto es:
+
+\begin{quote}
+\emph{¿Cuánto más gastan de su bolsillo en salud al mes los hogares cuyo jefe
+de hogar está afiliado a una Isapre, comparados con hogares en Fonasa con
+igual ingreso, número de integrantes, edad del jefe de hogar y macrozona?}
+\end{quote}
+
+El objetivo es estimar la diferencia mensual de gasto entre ambos grupos y
+examinar cuánto cambia esa brecha cuando se incorporan controles observables.
+La comparación considera el ingreso total del hogar, el número de
+integrantes, la edad del sustentador o sustentadora y la macrozona. La
+especificación completa también incorpora el sexo de quien sustenta el hogar,
+como control adicional disponible en la base.
+
+La hipótesis descriptiva que guía el análisis es que los hogares cuyo
+sustentador está afiliado a Isapre presentan un gasto de bolsillo promedio
+mayor que los hogares Fonasa, incluso después de ajustar por las
+características observables incluidas en el modelo. Esta hipótesis se evalúa
+con estadísticas descriptivas, gráficos y regresiones ponderadas. Dado que
+la encuesta no asigna aleatoriamente el sistema de salud a los hogares, los
+resultados se interpretan como asociaciones condicionadas y no como efectos
+causales de la afiliación.
+
+% ============================================================
+\section{Datos y construcción de la muestra}
+% ============================================================
+
+\subsection{Fuente y unidad de observación}
+
+Se utilizan microdatos de la \textit{IX Encuesta de Presupuestos Familiares}
+(IX EPF), elaborada por el Instituto Nacional de Estadísticas (INE), cuyo
+período de levantamiento corresponde a octubre de 2021--septiembre de 2022.
+La unidad de análisis es el hogar. La base de personas contiene 44.688
+registros correspondientes a 15.134 hogares; la base de gastos contiene
+registros por producto y hogar. La encuesta incorpora el factor de expansión
+\texttt{fe}, utilizado para ponderar las estadísticas y regresiones.
+
+Los archivos originales considerados son
+\path{base-personas-ix-epf-stata.dta},
+\path{base-gastos-ix-epf-stata.dta} y
+\path{ccif-ix-epf-stata.dta}. Su fuente, los enlaces de descarga y las
+instrucciones para obtenerlos se documentan en el README del repositorio.
+Las bases originales se mantienen en \texttt{data/raw/} y no se modifican
+durante el proceso de limpieza.
+
+\subsection{Variables principales}
+
+La variable dependiente es el gasto mensual del hogar en salud,
+\texttt{gastot\_d06\_hd}, correspondiente a la división 06 de la Clasificación
+del Consumo Individual por Finalidades (CCIF). La variable de interés se
+construye a partir de \texttt{sp02}, que identifica el sistema de salud del
+sustentador o sustentadora del hogar. Se define \texttt{isapre}=1 para Isapre
+y \texttt{isapre}=0 para Fonasa. En la construcción utilizada, los códigos
+1 a 5 de \texttt{sp02} se clasifican como Fonasa, incluidos los registros que
+no especifican el grupo, mientras que el código 7 corresponde a Isapre.
+
+Los controles son el ingreso total mensual del hogar, el número de
+integrantes, la edad y el sexo del sustentador o sustentadora, además de la
+macrozona. El ingreso se expresa en millones de pesos para facilitar la
+lectura de su coeficiente. Los modelos incorporan el factor de expansión
+\texttt{fe}.
+
+\subsection{Criterios de selección y limpieza}
+
+La base de personas contiene una observación por integrante. Para trabajar
+a nivel de hogar se conserva al sustentador o sustentadora
+(\texttt{parentesco == 1}), obteniéndose 15.134 hogares y una observación por
+valor de \texttt{folio}. La variable \texttt{isapre} clasifica como Fonasa
+los códigos 1--5 de \texttt{sp02} y como Isapre el código 7. Se dejan fuera
+los sistemas de FF.AA. y de Orden, otros sistemas y las respuestas que no
+permiten identificar la afiliación.
+
+Los hogares con ingreso igual o inferior a cero se excluyen de la muestra
+de estimación, porque no permiten realizar la comparación condicionada por
+ingreso planteada en la pregunta. En cambio, se conservan los hogares con
+gasto en salud igual a cero: no registrar gasto durante el período de
+referencia es un resultado posible y no equivale a un dato faltante.
+
+Para reducir la influencia de observaciones extremas, el script acota
+(winsoriza) el gasto en salud y el ingreso en el percentil 99,5. Los valores
+originales se mantienen en la base procesada; las variables con sufijo
+\texttt{\_w} contienen los valores acotados. El modelo principal utiliza el
+gasto acotado y el modelo de robustez repite la especificación con el gasto
+sin acotar. El ingreso permanece acotado y expresado en millones en ambas
+especificaciones completas.
+
+La muestra utilizada en las estimaciones contiene 13.652 hogares: 10.596
+clasificados en Fonasa y 3.056 en Isapre. Esto corresponde aproximadamente
+al 90,2\% de los 15.134 hogares identificados inicialmente. El proceso,
+incluidos los conteos de faltantes, observaciones excluidas y valores
+extremos, se registra en \texttt{output/01\_limpieza.log}.
+
+\subsection{Construcción de los grupos de gasto}
+
+Para describir los componentes del gasto en salud, se utiliza la base de
+gastos a nivel de producto. Se conservan los registros de la división 06 de
+la CCIF, se suman por hogar y grupo, y luego se reorganizan a una fila por
+hogar. El script agrupa los registros en cinco categorías operativas:
+medicamentos y productos médicos; consultas y atención ambulatoria; servicios
+hospitalarios; exámenes y diagnóstico; y otros gastos de salud no
+ desglosados. Estas categorías se construyen a partir del código de grupo
+\texttt{g} de la base de gastos.
+
+Los gastos por categoría se unen con la base de hogares mediante
+\texttt{folio}. Cuando un hogar no presenta registros de gasto en una
+categoría, se asigna un valor igual a cero. La suma de las categorías se
+contrasta con el gasto total de salud informado en la base de personas. Esta
+comprobación permite evaluar la consistencia de la unión, aunque las
+categorías reconstruidas desde productos no tienen por qué coincidir
+exactamente con el total imputado por el INE.
+
+% ============================================================
+\section{Estrategia empírica}
+% ============================================================
+
+Se estiman regresiones lineales ponderadas para comparar el gasto mensual en
+salud de hogares Isapre y Fonasa. La especificación principal es:
+
+\begin{equation}
+\label{eq:modelo}
+\begin{aligned}
+GastoSalud_{i}^{w} =\;& \alpha + \beta\,Isapre_i
++ \gamma_1 Ingreso_{i}^{w} + \gamma_2 NPersonas_i \\
+&+ \gamma_3 Edad_i + \gamma_4 Mujer_i
++ \boldsymbol{\delta}'\,Macrozona_i + \varepsilon_i.
+\end{aligned}
+\end{equation}
+
+\noindent donde $i$ identifica al hogar, $GastoSalud_i^w$ es el gasto mensual
+en salud acotado al percentil 99,5, $Isapre_i$ toma el valor uno cuando el
+sustentador o sustentadora está afiliado a Isapre y cero para Fonasa, e
+$Ingreso_i^w$ corresponde al ingreso del hogar acotado y expresado en millones
+de pesos. $NPersonas_i$, $Edad_i$ y $Mujer_i$ representan el tamaño del hogar,
+la edad y el sexo del sustentador o sustentadora. $Macrozona_i$ se incorpora
+mediante variables indicadoras.
+
+Las estimaciones utilizan el factor de expansión \texttt{fe} como ponderador
+y errores estándar robustos. El parámetro de interés es $\beta$: representa
+la diferencia estimada de gasto mensual entre hogares Isapre y Fonasa,
+condicionada a las variables incluidas en la especificación. Por tanto, el
+coeficiente no debe interpretarse como el efecto causal de cambiar de
+Fonasa a Isapre.
+
+Se presentan cuatro modelos. El modelo \texttt{m0} no incorpora controles;
+\texttt{m1} agrega el ingreso del hogar; \texttt{m2} incorpora además el
+número de integrantes, edad, sexo y macrozona, y corresponde a la
+especificación principal; finalmente, \texttt{m3} repite la especificación
+completa utilizando el gasto en salud sin acotar. En \texttt{m3} el ingreso
+continúa expresado en millones y acotado al percentil 99,5. Esta última
+estimación permite evaluar si el resultado principal depende de la
+winsorización de la variable dependiente.
+
+% ============================================================
+\section{Resultados}
+% ============================================================
+
+\subsection{Comparación de especificaciones}
+
+La Tabla~\ref{tab:modelos} presenta el coeficiente asociado a Isapre en cada
+especificación, su error estándar robusto, el intervalo de confianza del
+95\%, el número de observaciones y el $R^2$. La tabla se genera directamente
+desde Stata y se incorpora mediante \texttt{\textbackslash input}; de esta
+forma, los resultados de la tabla se actualizan al volver a ejecutar el
+script de exportación.
+
+\input{output/tablas/modelos_latex.tex}
+
+El coeficiente de Isapre es positivo y estadísticamente significativo en las
+cuatro especificaciones. En el modelo sin controles (m0), la diferencia
+estimada es de \$117.705 mensuales. Al incorporar el ingreso del hogar en
+m1, la diferencia disminuye a \$52.598. Esto representa una reducción de
+aproximadamente \$65.107, equivalente al 55,3\% de la brecha inicial. El
+cambio indica que una parte importante de la diferencia bruta está asociada
+con las diferencias de ingreso entre los hogares de ambos sistemas.
+
+Al agregar el tamaño del hogar, la edad, el sexo del sustentador y la
+macrozona en m2, el coeficiente aumenta a \$65.872. Es decir, la estimación
+sube \$13.274 respecto de m1, aproximadamente un 25,2\%. Por tanto, la
+incorporación de controles adicionales no reduce necesariamente la
+estimación en cada paso: el ajuste por la composición observable del hogar
+modifica la comparación y eleva el coeficiente respecto de la especificación
+que solo controla por ingreso.
+
+\subsection{Gasto por quintil de ingreso}
+
+La Figura~\ref{fig:quintiles} presenta el gasto mensual promedio en salud por
+quintil de ingreso y sistema de salud. Los quintiles se construyen ordenando
+los hogares por ingreso y utilizando el factor de expansión para que cada
+grupo represente aproximadamente una quinta parte de los hogares ponderados.
+Los promedios se ponderan con el mismo factor y utilizan el gasto acotado al
+percentil 99,5.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{output/figuras/fig1_gasto_por_quintil.png}
+    \caption{Gasto mensual promedio del hogar en salud por quintil de ingreso y sistema de salud.}
+    \label{fig:quintiles}
+    \fuente{Elaboración propia con datos de la IX EPF (INE, 2021--2022). Promedios ponderados con el factor de expansión; gasto acotado al percentil 99,5.}
+\end{figure}
+
+En los cinco quintiles, el gasto promedio de los hogares Isapre supera al de
+los hogares Fonasa. La diferencia no tiene la misma magnitud en todos los
+tramos. En Q1, el promedio es de aproximadamente \$142.406 para Isapre y
+\$43.935 para Fonasa, una brecha cercana a \$98.471. En Q2, los valores
+son \$124.264 y \$68.295, respectivamente. En Q3, la distancia se
+reduce a cerca de \$27.526, con promedios de \$113.067 en Isapre y
+\$85.541 en Fonasa. En Q4, la diferencia vuelve a ampliarse a alrededor de
+\$39.023, mientras que en Q5 alcanza aproximadamente \$80.756.
+
+El patrón por quintil no es una disminución continua de la brecha a medida
+que aumenta el ingreso. La diferencia es especialmente amplia en Q1 y Q5,
+y más estrecha en los quintiles intermedios, particularmente Q3. En Fonasa,
+el promedio aumenta de manera progresiva entre quintiles. En Isapre, en
+cambio, el promedio de Q1 es superior a los de Q2 y Q3, antes de aumentar en
+Q4 y Q5. Por ello, la lectura más sólida es que el gasto medio es mayor en
+Isapre dentro de cada quintil, pero la magnitud de la diferencia varía a lo
+largo de la distribución de ingresos.
+
+Debe tenerse especial cuidado al interpretar Q1: allí se observan solo 125
+hogares Isapre en la muestra, frente a 3.109 hogares Fonasa. El promedio de
+Isapre en ese quintil puede ser menos preciso por el menor número de casos.
+Además, los quintiles agrupan hogares con ingresos relativamente similares,
+pero no igualan exactamente el ingreso de cada hogar ni controlan por las
+demás características; esa función corresponde a la regresión.
+
+\subsection{Diferencias por tipo de gasto en salud}
+
+La Figura~\ref{fig:composicion} compara los promedios mensuales ponderados
+de los componentes del gasto en salud para ambos sistemas. A diferencia de
+un gráfico de participaciones porcentuales, la figura presenta montos
+promedio en pesos para cada categoría, calculados desde los registros de
+gasto por producto. Estos valores no están winsorizados.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{output/figuras/fig2_composicion_gasto.png}
+    \caption{Gasto mensual promedio del hogar por tipo de gasto en salud y sistema de salud.}
+    \label{fig:composicion}
+    \fuente{Elaboración propia con datos de la IX EPF (INE, 2021--2022). Promedios ponderados con el factor de expansión; gasto por categoría construido desde la base de productos, sin acotar.}
+\end{figure}
+
+La mayor diferencia absoluta se observa en consultas y atención ambulatoria:
+los hogares Isapre registran un promedio cercano a \$94.490 mensuales,
+frente a \$33.568 en Fonasa, una brecha aproximada de \$60.923. En
+medicamentos y productos médicos, los promedios son alrededor de \$71.593
+y \$33.533, respectivamente, con una diferencia de \$38.060. En
+servicios hospitalarios, Isapre alcanza aproximadamente \$30.272 y Fonasa
+\$6.190, una brecha de \$24.083. Las diferencias son menores en
+exámenes y diagnóstico (\$13.082 frente a \$8.197) y en otros gastos no
+desglosados (\$4.411 frente a \$1.871).
+
+Si se compara en términos relativos, la diferencia proporcional más alta
+aparece en servicios hospitalarios: el promedio de Isapre es cerca de 4,9
+veces el de Fonasa. Sin embargo, esta relación parte de un promedio Fonasa
+bajo, por lo que no debe confundirse con la mayor diferencia en pesos. En
+términos absolutos, el componente ambulatorio es el que más contribuye a la
+brecha observada.
+
+Estas cifras describen cuánto gastan en promedio los hogares de cada sistema
+en las categorías construidas; no identifican por sí mismas dónde recibieron
+la atención, cuántas prestaciones utilizaron, qué precios enfrentaron ni
+por qué eligieron un prestador. Una explicación basada en diferencias de
+copagos, precios o utilización de prestadores públicos y privados es
+plausible, pero no puede comprobarse con estas variables. Además, estos
+promedios por categoría no controlan por ingreso ni por las demás
+características del hogar, por lo que son descriptivos y complementarios al
+modelo de regresión.
+
+\subsection{Interpretación del modelo principal}
+
+La especificación m2 es el modelo principal porque ajusta la comparación por
+ingreso del hogar, número de integrantes, edad y sexo del sustentador, y
+macrozona. Su coeficiente de Isapre es \$65.872 mensuales. Esto significa
+que, entre hogares con los mismos valores de las variables incluidas en el
+modelo, aquellos cuyo sustentador está afiliado a Isapre presentan un gasto
+mensual en salud estimado aproximadamente \$65.872 mayor que los hogares
+Fonasa.
+
+El intervalo de confianza del 95\% va desde \$52.989 hasta \$78.755.
+Como el intervalo no contiene el valor cero y la estimación presenta
+$p<0,001$, existe evidencia estadística de una asociación positiva entre la
+afiliación a Isapre y el gasto mensual en salud, condicionada a los controles
+incluidos. Esto no significa que la probabilidad de que el resultado sea
+producto del azar sea cero; el valor informado por Stata como 0,000 se
+expresa correctamente como $p<0,001$ por redondeo.
+
+La magnitud también es económicamente relevante. El gasto mensual promedio
+ponderado de los hogares Fonasa en la muestra de estimación es de
+aproximadamente \$81.972. Por tanto, la diferencia estimada de m2 equivale
+a cerca del 80,4\% de ese promedio. Esta comparación permite dimensionar el
+tamaño de la brecha: no se trata únicamente de una diferencia
+estadísticamente detectable, sino de una magnitud grande en relación con el
+gasto promedio observado para Fonasa. La razón de 80,4\% es una referencia
+de escala y no debe interpretarse como un incremento porcentual causal.
+
+La evolución de los coeficientes también es informativa. La brecha sin
+controles es de \$117.705, pero cae a \$52.598 al incorporar el ingreso.
+Esto muestra que el ingreso explica una parte importante de la diferencia
+bruta. Luego, al sumar tamaño, edad, sexo y macrozona, la estimación aumenta
+a \$65.872. En consecuencia, no sería correcto afirmar que cada control
+adicional reduce la brecha; el resultado depende del conjunto de variables
+incluidas en cada especificación.
+
+\subsection{Robustez}
+
+La prueba de robustez compara m2, que utiliza el gasto en salud acotado al
+percentil 99,5, con m3, que mantiene los mismos controles pero utiliza el
+gasto sin acotar. En m3, el coeficiente asociado a Isapre alcanza
+\$72.842, frente a los \$65.872 de m2. La diferencia entre ambas
+estimaciones es de \$6.970, equivalente a cerca de un 10,6\% del
+coeficiente principal.
+
+El intervalo de confianza del 95\% de m3 se ubica entre \$55.131 y
+\$90.553, mientras que el de m2 va de \$52.989 a \$78.755. Ambos
+intervalos se superponen y los dos coeficientes son positivos y
+estadísticamente significativos al nivel de 1\%. Por tanto, al retirar la
+winsorización del gasto, la magnitud puntual aumenta moderadamente, pero la
+conclusión central no cambia: la afiliación a Isapre continúa asociada con
+un mayor gasto mensual de bolsillo en salud.
+
+Esta comparación respalda que el signo positivo del resultado no depende
+exclusivamente del acotamiento de los valores extremos. No obstante, no
+significa que todas las decisiones metodológicas posibles hayan sido
+probadas ni que m2 y m3 sean idénticos. La sensibilidad muestra que el
+coeficiente cambia, aunque mantiene una magnitud del mismo orden y una
+conclusión estadística equivalente en términos de signo y significancia.
+
+% ============================================================
+\section{Limitaciones}
+% ============================================================
+
+Los resultados deben interpretarse considerando varias limitaciones. En
+primer lugar, la IX EPF es una encuesta observacional y los hogares no son
+asignados aleatoriamente a Fonasa o Isapre. La afiliación puede estar
+relacionada con ingreso, preferencias, características laborales, acceso a
+prestadores y otras variables que también influyen en el gasto. Aunque el
+modelo controla por características observables, no elimina necesariamente
+las diferencias no observadas entre ambos grupos. Por ello, el coeficiente
+no identifica un efecto causal de la afiliación.
+
+En segundo lugar, la base utilizada no incorpora una medida directa y
+completa del estado de salud, la gravedad de las enfermedades ni la
+necesidad de atención de cada hogar. Un mayor gasto puede reflejar precios
+más altos o copagos distintos, pero también mayor utilización de servicios,
+una necesidad de atención más intensa o diferencias en el tipo de
+prestaciones requeridas. Con la información disponible no es posible
+separar estos mecanismos.
+
+En tercer lugar, el gasto corresponde al período de referencia de la
+encuesta y no representa necesariamente el gasto habitual de largo plazo
+de cada hogar. Los gastos sanitarios pueden ser irregulares: una consulta,
+una compra de medicamentos o una hospitalización pueden concentrar montos
+en un período determinado. Por tanto, los promedios mensuales no describen
+por sí solos la trayectoria anual ni la exposición de largo plazo al gasto
+sanitario.
+
+En cuarto lugar, la clasificación del sistema de salud se realiza usando la
+afiliación del sustentador o sustentadora principal. Esto permite definir
+una categoría comparable a nivel de hogar, pero no garantiza que todos los
+integrantes tengan exactamente la misma cobertura o utilicen el mismo
+sistema de atención.
+
+En quinto lugar, algunas comparaciones descriptivas se basan en subgrupos
+con tamaños diferentes. El caso más claro es Q1, donde existen 125 hogares
+Isapre en la muestra frente a 3.109 hogares Fonasa. Esa diferencia de tamaño
+aconseja cautela al interpretar el promedio de Isapre en ese quintil y no
+permite tratar ambas estimaciones como si tuvieran la misma precisión.
+
+Finalmente, la winsorización al percentil 99,5 es una decisión metodológica
+que limita la influencia de los valores más altos, pero también reduce la
+magnitud de esos gastos observados. La comparación con el modelo sin acotar
+muestra que la asociación positiva se mantiene, aunque el coeficiente
+cambia. Además, las categorías de gasto se construyen agrupando registros
+de productos de la CCIF y no contienen información suficiente para
+identificar el prestador, el precio unitario o el motivo de cada atención.
+
+% ============================================================
+\section{Conclusiones}
+% ============================================================
+
+Los resultados muestran que, en la muestra analizada de la IX EPF, los
+hogares cuyo sustentador está afiliado a Isapre presentan un gasto mensual
+de bolsillo en salud mayor que los hogares Fonasa. La diferencia bruta es
+de \$117.705 mensuales, pero disminuye a \$52.598 al controlar por
+ingreso. Al incorporar además el número de integrantes, edad, sexo del
+sustentador y macrozona, la diferencia estimada alcanza \$65.872 al mes,
+con un intervalo de confianza del 95\% entre \$52.989 y \$78.755.
+
+La magnitud del coeficiente principal equivale aproximadamente al 80,4\%
+del gasto mensual promedio ponderado de los hogares Fonasa (\$81.972),
+lo que indica que la brecha es relevante en términos económicos dentro de
+la muestra. La comparación por quintiles confirma que el promedio de
+Isapre supera al de Fonasa en todos los tramos, aunque la distancia varía y
+no disminuye de manera uniforme con el ingreso. Por categoría, la mayor
+brecha absoluta aparece en consultas y atención ambulatoria.
+
+La prueba de robustez mantiene el resultado principal: al utilizar el gasto
+sin acotar, el coeficiente aumenta a \$72.842 y sigue siendo positivo y
+estadísticamente significativo. En conjunto, la evidencia es consistente
+con una asociación positiva entre afiliación a Isapre y gasto de bolsillo
+en salud, condicionada a los controles observados. Sin embargo, no permite
+concluir que la afiliación cause por sí misma el mayor gasto, ya que pueden
+existir diferencias de salud, preferencias, utilización y otras
+características no observadas que influyan simultáneamente en el sistema
+elegido y en el gasto del hogar.
+
+% ============================================================
+\section*{Reproducibilidad y disponibilidad}
+% ============================================================
+
+El proyecto y sus archivos de trabajo se encuentran en el repositorio:
+\href{https://github.com/cristsepulveda2023/Proyecto_Final}{repositorio del proyecto}.
+Las bases originales se descargan desde los enlaces documentados en el
+README y deben ubicarse en \texttt{data/raw/}. Para reproducir el análisis,
+desde la carpeta raíz del proyecto se ejecuta \texttt{scripts/main.do} en
+Stata. Este flujo genera la base procesada, los registros de limpieza y
+estimación y los resultados de los modelos. Posteriormente se ejecuta
+\texttt{scripts/03\_figuras.R} en R para generar las figuras y los archivos
+CSV asociados. La tabla incluida en este informe se genera mediante
+\texttt{scripts/04\_exportar\_tabla\_latex.do}, que produce
+\path{output/tablas/modelos_latex.tex} para su incorporación con
+\texttt{\textbackslash input}.
+
+\section*{Referencias}
+
+\noindent Instituto Nacional de Estadísticas (INE). (2021--2022).
+\textit{IX Encuesta de Presupuestos Familiares: bases de datos}. Disponible
+en:\\
+\url{https://www.ine.gob.cl/estadisticas-por-tema/sociedad-y-condiciones-de-vida/encuesta-de-presupuestos-familiares}.
+
+\vspace{0.2cm}
+\noindent Instituto Nacional de Estadísticas (INE). (2021--2022).
+\textit{Manual de uso de bases de datos IX EPF}. Disponible en:\\
+\url{https://www.ine.gob.cl/docs/default-source/encuesta-de-presupuestos-familiares/manuales/ix-epf-%28octubre-2021---septiembre-2022%29/manual-de-uso-de-bases-de-datos-ix-epf-%28lenguaje-r%29.pdf}.
+
+\end{document}
