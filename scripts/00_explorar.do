@@ -1,4 +1,4 @@
-
+* ============================================================
 * 00 — Primera exploración de las bases de la IX EPF (Hito 1)
 * Proyecto: Fonasa o Isapre: gasto de bolsillo en salud
 * Autor: Cristobal Sepulveda - Eduardo Guerrero      Fecha: 2026-11-17
@@ -6,10 +6,12 @@
 * Qué hace: abre las tres bases descargadas del INE y busca las variables que
 * necesita la pregunta (sistema de salud, gasto en salud, ingreso del hogar).
 * No modifica nada: solo mira. Es la "evidencia de que abrimos los datos".
+* ============================================================
 
 
-
-*Preparar Stata
+* ------------------------------------------------------------
+* PASO 0. Preparar Stata
+* ------------------------------------------------------------
 
 capture confirm file "data/raw/base-personas-ix-epf-stata.dta"
 if _rc != 0 {
