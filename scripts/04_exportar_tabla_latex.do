@@ -37,7 +37,7 @@ file write tabla "\small" _n
 file write tabla "\resizebox{\textwidth}{!}{%" _n
 file write tabla "\begin{tabular}{llrrrrr}" _n
 file write tabla "\toprule" _n
-file write tabla "Modelo & Especificación & Coeficiente Isapre & EE robusto & IC 95\% & N & $R^2$ \\" _n
+file write tabla "Modelo & Especificación & Coeficiente Isapre & EE robusto & IC 95\% & N & \$R^2\$ \\" _n
 file write tabla "\midrule" _n
 
 * m0: sin controles
@@ -88,7 +88,7 @@ file write tabla "\bottomrule" _n
 file write tabla "\end{tabular}}" _n
 file write tabla "\vspace{0.15cm}" _n
 file write tabla "\begin{minipage}{0.98\textwidth}\footnotesize" _n
-file write tabla "\textit{Notas:} errores estándar robustos entre paréntesis. Intervalos de confianza del 95\%. Todas las especificaciones utilizan el factor de expansión \texttt{fe}. En m0 no se incluyen controles; m1 agrega ingreso; m2 agrega tamaño del hogar, edad, sexo y macrozona; m3 utiliza gasto en salud sin acotar y mantiene el ingreso acotado." _n
+file write tabla "\textit{Notas:} errores estándar robustos en la columna EE. Intervalos de confianza del 95\%. Todas las especificaciones utilizan el factor de expansión \texttt{fe}. En m0 no se incluyen controles; m1 agrega ingreso; m2 agrega tamaño del hogar, edad, sexo y macrozona; m3 utiliza gasto en salud sin acotar y mantiene el ingreso acotado." _n
 file write tabla "\end{minipage}" _n
 file write tabla "\end{table}" _n
 file close tabla

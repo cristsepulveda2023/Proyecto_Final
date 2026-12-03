@@ -1,0 +1,246 @@
+-------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
+> conómico\Proyecto_Final\output/04_exportar_tabla_latex.log
+  log type:  text
+ opened on:   3 Dec 2026, 13:17:46
+
+. 
+. use "data/processed/hogares_salud.dta", clear
+(IX EPF: hogares, gasto en salud y sistema de salud del jefe/a)
+
+. keep if muestra == 1
+(1,482 observations deleted)
+
+. 
+. file open tabla using "output/tablas/modelos_latex.tex", write replace
+
+. file write tabla "\begin{table}[H]" _n
+
+. file write tabla "\centering" _n
+
+. file write tabla "\caption{Diferencia estimada del gasto mensual en salud ent
+> re hogares Isapre y Fonasa}" _n
+
+. file write tabla "\label{tab:modelos}" _n
+
+. file write tabla "\small" _n
+
+. file write tabla "\resizebox{\textwidth}{!}{%" _n
+
+. file write tabla "\begin{tabular}{llrrrrr}" _n
+
+. file write tabla "\toprule" _n
+
+. file write tabla "Modelo & Especificación & Coeficiente Isapre & EE robusto &
+>  IC 95\% & N & \$R^2\$ \\" _n
+
+. file write tabla "\midrule" _n
+
+. 
+. * m0: sin controles
+. regress gasto_salud_w i.isapre [pweight = fe]
+(sum of wgt is 4,015,802.0153023)
+
+Linear regression                               Number of obs     =     13,652
+                                                F(1, 13650)       =     405.83
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.0731
+                                                Root MSE          =     1.8e+05
+
+------------------------------------------------------------------------------
+             |               Robust
+gasto_salu~w |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+      isapre |
+     Isapre  |     117705   5842.789    20.15   0.000     106252.3    129157.7
+       _cons |   81972.39    1863.17    44.00   0.000     78320.32    85624.46
+------------------------------------------------------------------------------
+
+. local b  : display %12.0f _b[1.isapre]
+
+. local se : display %12.0f _se[1.isapre]
+
+. local cr  = invttail(e(df_r), 0.025)
+
+. local li : display %12.0f (_b[1.isapre] - `cr' * _se[1.isapre])
+
+. local ls : display %12.0f (_b[1.isapre] + `cr' * _se[1.isapre])
+
+. local n  : display %9.0f e(N)
+
+. local r2 : display %5.3f e(r2)
+
+. file write tabla "m0 & Sin controles & `b' & `se' & [`li', `ls'] & `n' & `r2'
+>  \\" _n
+
+. 
+. * m1: agrega ingreso del hogar
+. regress gasto_salud_w i.isapre ingreso_mill [pweight = fe]
+(sum of wgt is 4,015,802.0153023)
+
+Linear regression                               Number of obs     =     13,652
+                                                F(2, 13649)       =     281.89
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.1261
+                                                Root MSE          =     1.8e+05
+
+------------------------------------------------------------------------------
+             |               Robust
+gasto_salu~w |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+      isapre |
+     Isapre  |    52598.3   6419.599     8.19   0.000        40015     65181.6
+ingreso_mill |   31110.45   2056.032    15.13   0.000     27080.34    35140.55
+       _cons |    46734.3   2667.213    17.52   0.000      41506.2    51962.41
+------------------------------------------------------------------------------
+
+. local b  : display %12.0f _b[1.isapre]
+
+. local se : display %12.0f _se[1.isapre]
+
+. local cr  = invttail(e(df_r), 0.025)
+
+. local li : display %12.0f (_b[1.isapre] - `cr' * _se[1.isapre])
+
+. local ls : display %12.0f (_b[1.isapre] + `cr' * _se[1.isapre])
+
+. local n  : display %9.0f e(N)
+
+. local r2 : display %5.3f e(r2)
+
+. file write tabla "m1 & + Ingreso & `b' & `se' & [`li', `ls'] & `n' & `r2' \\"
+>  _n
+
+. 
+. * m2: especificación principal
+. regress gasto_salud_w i.isapre ingreso_mill npersonas edad i.mujer i.macrozon
+> a [pweight = fe]
+(sum of wgt is 4,015,802.0153023)
+
+Linear regression                               Number of obs     =     13,652
+                                                F(8, 13643)       =      86.75
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.1408
+                                                Root MSE          =     1.8e+05
+
+------------------------------------------------------------------------------
+             |               Robust
+gasto_salu~w |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+      isapre |
+     Isapre  |   65872.06   6572.273    10.02   0.000     52989.49    78754.62
+ingreso_mill |   29091.46   2119.121    13.73   0.000     24937.69    33245.23
+   npersonas |   9847.015   1419.285     6.94   0.000     7065.021    12629.01
+        edad |   1255.805   117.1115    10.72   0.000     1026.251     1485.36
+             |
+       mujer |
+      Mujer  |   8798.087   3743.275     2.35   0.019     1460.752    16135.42
+             |
+   macrozona |
+Gran Sant..  |   16528.55   4623.677     3.57   0.000     7465.504    25591.59
+     Centro  |   11612.35   4554.532     2.55   0.011     2684.842    20539.86
+        Sur  |   11478.54   5454.356     2.10   0.035     787.2518    22169.83
+             |
+       _cons |   -62441.7   9421.597    -6.63   0.000    -80909.33   -43974.07
+------------------------------------------------------------------------------
+
+. local b  : display %12.0f _b[1.isapre]
+
+. local se : display %12.0f _se[1.isapre]
+
+. local cr  = invttail(e(df_r), 0.025)
+
+. local li : display %12.0f (_b[1.isapre] - `cr' * _se[1.isapre])
+
+. local ls : display %12.0f (_b[1.isapre] + `cr' * _se[1.isapre])
+
+. local n  : display %9.0f e(N)
+
+. local r2 : display %5.3f e(r2)
+
+. file write tabla "m2 & Modelo completo & `b' & `se' & [`li', `ls'] & `n' & `r
+> 2' \\" _n
+
+. 
+. * m3: mismo conjunto de controles, gasto en salud sin acotar
+. regress gasto_salud i.isapre ingreso_mill npersonas edad i.mujer i.macrozona 
+> [pweight = fe]
+(sum of wgt is 4,015,802.0153023)
+
+Linear regression                               Number of obs     =     13,652
+                                                F(8, 13643)       =      59.80
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.1032
+                                                Root MSE          =     2.3e+05
+
+------------------------------------------------------------------------------
+             |               Robust
+ gasto_salud |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+      isapre |
+     Isapre  |   72842.02   9035.378     8.06   0.000     55131.43     90552.6
+ingreso_mill |   31654.51   3252.193     9.73   0.000     25279.77    38029.26
+   npersonas |   9418.233   1698.609     5.54   0.000     6088.725    12747.74
+        edad |    1346.04   136.9446     9.83   0.000      1077.61    1614.471
+             |
+       mujer |
+      Mujer  |   5413.081   4456.409     1.21   0.225    -3322.096    14148.26
+             |
+   macrozona |
+Gran Sant..  |   21307.88   5096.711     4.18   0.000     11317.63    31298.14
+     Centro  |   12492.59    4715.93     2.65   0.008     3248.713    21736.46
+        Sur  |   17313.25   7050.316     2.46   0.014     3493.656    31132.84
+             |
+       _cons |  -69044.29   10929.69    -6.32   0.000    -90467.99   -47620.59
+------------------------------------------------------------------------------
+
+. local b  : display %12.0f _b[1.isapre]
+
+. local se : display %12.0f _se[1.isapre]
+
+. local cr  = invttail(e(df_r), 0.025)
+
+. local li : display %12.0f (_b[1.isapre] - `cr' * _se[1.isapre])
+
+. local ls : display %12.0f (_b[1.isapre] + `cr' * _se[1.isapre])
+
+. local n  : display %9.0f e(N)
+
+. local r2 : display %5.3f e(r2)
+
+. file write tabla "m3 & Gasto sin acotar & `b' & `se' & [`li', `ls'] & `n' & `
+> r2' \\" _n
+
+. 
+. file write tabla "\bottomrule" _n
+
+. file write tabla "\end{tabular}}" _n
+
+. file write tabla "\vspace{0.15cm}" _n
+
+. file write tabla "\begin{minipage}{0.98\textwidth}\footnotesize" _n
+
+. file write tabla "\textit{Notas:} errores estándar robustos en la columna EE.
+>  Intervalos de confianza del 95\%. Todas las especificaciones utilizan el fac
+> tor de expansión \texttt{fe}. En m0 no se incluyen controles; m1 agrega ingre
+> so; m2 agrega tamaño del hogar, edad, sexo y macrozona; m3 utiliza gasto en s
+> alud sin acotar y mantiene el ingreso acotado." _n
+
+. file write tabla "\end{minipage}" _n
+
+. file write tabla "\end{table}" _n
+
+. file close tabla
+
+. 
+. display "Tabla LaTeX creada: output/tablas/modelos_latex.tex"
+Tabla LaTeX creada: output/tablas/modelos_latex.tex
+
+. log close
+      name:  <unnamed>
+       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
+> conómico\Proyecto_Final\output/04_exportar_tabla_latex.log
+  log type:  text
+ closed on:   3 Dec 2026, 13:17:47
+-------------------------------------------------------------------------------

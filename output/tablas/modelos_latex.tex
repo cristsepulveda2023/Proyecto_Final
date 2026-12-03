@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\caption{Diferencia estimada del gasto mensual en salud entre hogares Isapre y Fonasa}
+\label{tab:modelos}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+Modelo & Especificación & Coeficiente Isapre & EE robusto & IC 95\% & N & $R^2$ \\
+\midrule
+m0 & Sin controles &       117705 &         5843 & [      106252,       129158] &     13652 & 0.073 \\
+m1 & + Ingreso &        52598 &         6420 & [       40015,        65182] &     13652 & 0.126 \\
+m2 & Modelo completo &        65872 &         6572 & [       52989,        78755] &     13652 & 0.141 \\
+m3 & Gasto sin acotar &        72842 &         9035 & [       55131,        90553] &     13652 & 0.103 \\
+\bottomrule
+\end{tabular}}
+\vspace{0.15cm}
+\begin{minipage}{0.98\textwidth}\footnotesize
+\textit{Notas:} errores estándar robustos en la columna EE. Intervalos de confianza del 95\%. Todas las especificaciones utilizan el factor de expansión \texttt{fe}. En m0 no se incluyen controles; m1 agrega ingreso; m2 agrega tamaño del hogar, edad, sexo y macrozona; m3 utiliza gasto en salud sin acotar y mantiene el ingreso acotado.
+\end{minipage}
+\end{table}
