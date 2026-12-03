@@ -7,19 +7,23 @@
 #   1. scripts/main.do (Stata)  -> data/processed/hogares_salud.csv
 #   2. scripts/03_figuras.R (R) -> output/tablas/fig1_datos.csv y fig2_datos.csv
 # La presentación solo LEE esos archivos: no limpia datos.
+# El diseño (colores, letras, tarjetas) está en custom.scss.
 # Render: botón Render de RStudio (Ctrl + Shift + K) -> presentacion.html
 # =============================================================================
 title: "Con igual ingreso, los hogares en Isapre gastan $66.000 más al mes en salud"
-subtitle: "Gasto de bolsillo en salud: Fonasa vs Isapre (IX EPF, INE)"
+subtitle: "Gasto de bolsillo en salud: Fonasa vs Isapre · IX EPF (INE)"
 author: "Cristóbal Sepúlveda y Eduardo Guerrero"
 date: "2026-12-03"
 lang: es
+title-slide-attributes:
+  data-background-color: "#0f2a44"
 format:
   revealjs:
-    theme: simple
+    theme: [simple, custom.scss]
     slide-number: true
     embed-resources: true    # UN SOLO .html con todo adentro: es lo que se entrega
-    footer: "Proyecto final · FPPE 2026 · UdeC-EAN"
+    transition: fade
+    footer: "Proyecto final · Fundamentos de Programación para Análisis Económico · UdeC-EAN 2026"
 execute:
   echo: false                # no mostrar el código en las slides
   warning: false
@@ -55,27 +59,38 @@ m3 <- lm(gasto_salud ~ isapre + ingreso_mill + npersonas + edad + mujer + factor
 
 # Números que se citan en el texto (se actualizan solos si cambian los datos)
 pesos   <- scales::label_dollar(prefix = "$", big.mark = ".", decimal.mark = ",")
-miles   <- function(x) format(round(x), big.mark = ".", decimal.mark = ",")
-b2      <- coef(m2)[["isapre"]]
-ic2     <- b2 + c(-1, 1) * qt(0.975, df.residual(m2)) * sqrt(sandwich::vcovHC(m2, type = "HC1")["isapre", "isapre"])
+miles   <- function(x) formatC(round(x), format = "d", big.mark = ".")
+ee      <- function(m) sqrt(sandwich::vcovHC(m, type = "HC1")["isapre", "isapre"])
+b0 <- coef(m0)[["isapre"]]; b1 <- coef(m1)[["isapre"]]
+b2 <- coef(m2)[["isapre"]]; b3 <- coef(m3)[["isapre"]]
+ic2     <- b2 + c(-1, 1) * qt(0.975, df.residual(m2)) * ee(m2)
 media_f <- with(filter(hogares, isapre == 0), weighted.mean(gasto_salud_w, fe))
 media_i <- with(filter(hogares, isapre == 1), weighted.mean(gasto_salud_w, fe))
+ing_f   <- with(filter(hogares, isapre == 0), weighted.mean(ingreso_w, fe))
+ing_i   <- with(filter(hogares, isapre == 1), weighted.mean(ingreso_w, fe))
 n_f     <- sum(hogares$isapre == 0)
 n_i     <- sum(hogares$isapre == 1)
 
+# Estilo de los gráficos: mismos colores que el tema, letra grande, sin ruido
 colores <- c("Fonasa" = "#2b6cb0", "Isapre" = "#dd6b20")
-tema    <- theme_minimal(base_size = 20) +
-  theme(legend.position = "top", legend.title = element_blank(),
-        panel.grid.minor = element_blank(), panel.grid.major.x = element_blank())
+tema    <- theme_minimal(base_size = 22) +
+  theme(legend.position = "top", legend.justification = "left",
+        legend.title = element_blank(), legend.text = element_text(size = 20),
+        panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        panel.grid.major.y = element_line(color = "#e6ebf1"),
+        axis.text = element_text(color = "#5b6b7b"), axis.title = element_text(color = "#5b6b7b", size = 18),
+        plot.background = element_rect(fill = "white", color = NA))
 ```
 
 ## La pregunta
 
-¿Cuánto más gastan **de su bolsillo en salud** al mes los hogares cuyo jefe/a está en **Isapre**, comparados con hogares en **Fonasa** con igual ingreso, tamaño, edad y zona?
+::: {.pregunta}
+¿Cuánto más gastan **de su bolsillo en salud** al mes los hogares en **Isapre**, comparados con hogares en **Fonasa** de igual ingreso, tamaño, edad y zona?
+:::
 
 ::: {.incremental}
-- Para los hogares: ¿cuánto pesa en el presupuesto el sistema que eligen?
-- Para la política pública: el gasto de bolsillo es parte central del debate sobre Isapres y Fonasa
+- **Para los hogares:** cuánto pesa la salud en el presupuesto según el sistema
+- **Para la política pública:** el gasto de bolsillo está en el centro del debate Isapre–Fonasa
 :::
 
 ::: {.notes}
@@ -83,77 +98,74 @@ Presentar la pregunta. Clave: no basta comparar promedios, porque los hogares en
 tienen mucho más ingreso. Queremos comparar hogares parecidos.
 :::
 
-## Los datos {.smaller}
+## Los datos
 
-:::: {.columns}
-
-::: {.column width="48%"}
-- **Fuente:** IX Encuesta de Presupuestos Familiares (INE, 2021–2022)
-- **Hogares:** `r miles(nrow(hogares))` (`r miles(n_f)` Fonasa y `r miles(n_i)` Isapre)
-- **Sistema de salud:** el del jefe/a de hogar
-- Gasto acotado al p99,5 y ponderado con el factor de expansión
+::: {.tarjetas}
+::: {.tarjeta}
+[`r miles(nrow(hogares))`]{.num}
+[hogares de la IX Encuesta de Presupuestos Familiares (INE, 2021–2022)]{.txt}
+:::
+::: {.tarjeta .fonasa}
+[`r miles(n_f)`]{.num}
+[con jefe/a en Fonasa · gastan `r pesos(round(media_f, -3))` al mes en salud]{.txt}
+:::
+::: {.tarjeta .isapre}
+[`r miles(n_i)`]{.num}
+[con jefe/a en Isapre · gastan `r pesos(round(media_i, -3))` al mes en salud]{.txt}
+:::
 :::
 
-::: {.column width="52%"}
-```{r}
-#| fig-width: 6
-#| fig-height: 5.2
-data.frame(sistema = factor(c("Fonasa", "Isapre")), gasto = c(media_f, media_i)) |>
-  ggplot(aes(sistema, gasto, fill = sistema)) +
-  geom_col(width = 0.6, show.legend = FALSE) +
-  geom_text(aes(label = pesos(round(gasto, -3))), vjust = -0.4, size = 7) +
-  scale_fill_manual(values = colores) +
-  scale_y_continuous(labels = pesos, expand = expansion(mult = c(0, 0.12))) +
-  labs(x = NULL, y = NULL, title = "Gasto mensual promedio en salud") +
-  tema + theme(plot.title = element_text(size = 18))
-```
-:::
+**Pero no son comparables así nomás:** el ingreso promedio de un hogar en Isapre es [`r pesos(round(ing_i, -5))`]{.naranjo}, y el de uno en Fonasa, [`r pesos(round(ing_f, -5))`]{.azul}.
 
-::::
+[Una fila por hogar (jefe/a). Fuera: FF.AA., otros sistemas, sin dato e ingreso ≤ 0. Gasto e ingreso acotados al p99,5. Todo ponderado con el factor de expansión.]{.chico}
 
 ::: {.notes}
 Sin controlar nada, un hogar en Isapre gasta más del doble. Pero su ingreso también es
-casi el triple (~$3,2 millones vs ~$1,1 millones). Por eso usamos una regresión.
-Limpieza: una fila por hogar (jefe/a), fuera FF.AA., otros y sin dato; fuera ingreso <= 0;
-los hogares con gasto 0 se mantienen.
+casi el triple. Por eso usamos una regresión que compara hogares parecidos.
+Los hogares con gasto 0 se mantienen: no gastar en el mes es un resultado real.
 :::
 
 ## El método
 
-Regresión lineal ponderada con el factor de expansión, con errores estándar robustos:
+Regresión lineal ponderada con el factor de expansión y errores estándar robustos:
 
+::: {.ecuacion}
 $$
 \begin{aligned}
-\text{Gasto}_i = {} & \alpha + \beta\,\text{Isapre}_i + \gamma_1\,\text{Ingreso}_i + \gamma_2\,\text{Personas}_i \\
+\text{Gasto}_i = {} & \alpha + {\color{#dd6b20}\beta}\,\text{Isapre}_i + \gamma_1\,\text{Ingreso}_i + \gamma_2\,\text{Personas}_i \\
 & + \gamma_3\,\text{Edad}_i + \gamma_4\,\text{Mujer}_i + \delta'\,\text{Macrozona}_i + \varepsilon_i
 \end{aligned}
 $$
+:::
 
-- $\beta$: cuántos pesos más gasta al mes un hogar en Isapre que uno en Fonasa **con iguales características**
-- Agregamos controles de a poco (m0 → m2) y probamos sin acotar el gasto (m3)
-- Es una **asociación**, no un efecto causal
+- [β]{.naranjo}: cuántos pesos más gasta al mes un hogar en Isapre **con iguales características**
+- Controles de a poco (m0 → m2) y prueba sin acotar el gasto (m3)
+- Limpieza y modelo en **Stata** · figuras y presentación en **R**
 
 ::: {.notes}
-Limpieza y modelo en Stata; figuras y esta presentación en R. m0 sin controles, m1 + ingreso,
-m2 modelo principal, m3 robustez con el gasto sin acotar.
+m0 sin controles, m1 + ingreso, m2 modelo principal, m3 robustez con el gasto sin acotar.
+Es una asociación, no un efecto causal: los hogares eligen su sistema.
 :::
 
 ## En todos los quintiles de ingreso, Isapre gasta más
 
 ```{r}
 #| fig-width: 10
-#| fig-height: 5.2
+#| fig-height: 4.9
 fig1_datos |>
   ggplot(aes(quintil, gasto, fill = sistema)) +
-  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
-  geom_text(aes(label = pesos(round(gasto, -3))),
-            position = position_dodge(width = 0.8), vjust = -0.4, size = 6) +
+  geom_col(position = position_dodge(width = 0.82), width = 0.78) +
+  geom_text(aes(label = paste0("$", round(gasto / 1000), "k"), color = sistema),
+            position = position_dodge(width = 0.82), vjust = -0.45, size = 7, fontface = "bold",
+            show.legend = FALSE) +
   scale_fill_manual(values = colores) +
-  scale_y_continuous(labels = pesos, expand = expansion(mult = c(0, 0.12))) +
-  labs(x = "Quintil de ingreso del hogar (Q1 = 20 % de menores ingresos)",
-       y = "Gasto mensual en salud") +
+  scale_color_manual(values = colores) +
+  scale_y_continuous(labels = pesos, expand = expansion(mult = c(0, 0.14))) +
+  labs(x = "Quintil de ingreso del hogar  (Q1 = 20 % de menores ingresos)", y = NULL) +
   tema
 ```
+
+[Gasto mensual promedio del hogar en salud, ponderado. Q1 Isapre: solo 125 hogares.]{.chico}
 
 ::: {.notes}
 Comparar dentro de cada quintil es la forma visual de mantener el ingreso parecido.
@@ -161,22 +173,47 @@ La brecha no baja de forma pareja: es grande en Q1 y Q5 y más chica en Q3.
 Ojo: en Q1 hay solo 125 hogares en Isapre, ese promedio es poco preciso.
 :::
 
-## Con igual ingreso y características: +`r pesos(round(b2, -3))` al mes {.smaller}
+## Comparando hogares parecidos, la brecha se mantiene
 
+:::: {.columns}
+
+::: {.column width="38%"}
+::: {.tarjeta .isapre}
+[+`r pesos(round(b2))`]{.num}
+[más al mes en salud en Isapre, con todos los controles (m2)]{.txt}
+:::
+
+<br>
+
+::: {.tarjeta}
+[`r round(100 * b2 / media_f)` %]{.num}
+[del gasto medio de un hogar Fonasa (`r pesos(round(media_f))`)]{.txt}
+:::
+:::
+
+::: {.column width="62%"}
 ```{r}
-modelsummary(
-  list("m0 sin controles" = m0, "m1 + ingreso" = m1, "m2 completo" = m2, "m3 gasto sin acotar" = m3),
-  vcov = "HC1",
-  coef_map = c(isapre = "Isapre (vs Fonasa)", ingreso_mill = "Ingreso (millones $)"),
-  fmt = fmt_decimal(digits = 0),
-  gof_map = data.frame(raw   = c("nobs", "r.squared"),
-                       clean = c("Hogares", "R²"),
-                       fmt   = c(0, 3)),
-  add_rows = data.frame(term = "Tamaño, edad, sexo, zona", m0 = "", m1 = "", m2 = "Sí", m3 = "Sí"),
-  stars = c("*" = 0.10, "**" = 0.05, "***" = 0.01),
-  notes = "MCO ponderado con fe. Errores estándar robustos entre paréntesis.") |>
-  tinytable::style_tt(fontsize = 0.9)
+#| fig-width: 7.5
+#| fig-height: 6
+coefs <- data.frame(
+  modelo = factor(c("m0  sin controles", "m1  + ingreso", "m2  completo", "m3  gasto sin acotar"),
+                  levels = rev(c("m0  sin controles", "m1  + ingreso", "m2  completo", "m3  gasto sin acotar"))),
+  b  = c(b0, b1, b2, b3),
+  ee = c(ee(m0), ee(m1), ee(m2), ee(m3)),
+  principal = c(FALSE, FALSE, TRUE, FALSE))
+ggplot(coefs, aes(b, modelo, color = principal)) +
+  geom_vline(xintercept = 0, color = "#c4ccd6") +
+  geom_errorbarh(aes(xmin = b - 1.96 * ee, xmax = b + 1.96 * ee), height = 0.25, linewidth = 1.4) +
+  geom_point(size = 6) +
+  geom_text(aes(label = paste0("$", miles(b))), vjust = -1.1, size = 6.5, fontface = "bold") +
+  scale_color_manual(values = c(`TRUE` = "#dd6b20", `FALSE` = "#0f2a44"), guide = "none") +
+  scale_x_continuous(labels = pesos, limits = c(0, 140000)) +
+  labs(x = "Diferencia Isapre – Fonasa (IC 95 %)", y = NULL) +
+  tema + theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(color = "#e6ebf1"))
 ```
+:::
+
+::::
 
 ::: {.notes}
 m0: la brecha bruta es $117.705. Al controlar por ingreso (m1) cae a menos de la mitad.
@@ -185,26 +222,52 @@ un hogar Fonasa promedio ($81.972): es grande, no solo significativo.
 m3, sin acotar el gasto: $72.842. La conclusión no depende de los outliers.
 :::
 
+## Los modelos
+
+```{r}
+modelsummary(
+  list("m0 · sin controles" = m0, "m1 · + ingreso" = m1, "m2 · completo" = m2, "m3 · sin acotar" = m3),
+  vcov = "HC1",
+  coef_map = c(isapre = "Isapre (vs Fonasa)", ingreso_mill = "Ingreso (millones $)"),
+  fmt = fmt_decimal(digits = 0),
+  gof_map = data.frame(raw   = c("nobs", "r.squared"),
+                       clean = c("Hogares", "R²"),
+                       fmt   = c(0, 3)),
+  add_rows = data.frame(term = "Tamaño, edad, sexo y zona", m0 = "", m1 = "", m2 = "Sí", m3 = "Sí"),
+  stars = c("*" = 0.10, "**" = 0.05, "***" = 0.01),
+  notes = "MCO ponderado con el factor de expansión. Errores estándar robustos entre paréntesis.") |>
+  tinytable::style_tt(fontsize = 1) |>
+  tinytable::style_tt(i = 1, j = 4, bold = TRUE, color = "#dd6b20")
+```
+
+::: {.notes}
+La tabla completa está en el informe (Tabla 1); aquí los dos coeficientes que importan.
+Todos significativos al 1 %. Se genera desde el código: los números no se copian a mano.
+:::
+
 ## La mayor brecha está en consultas y atención ambulatoria
 
 ```{r}
-#| fig-width: 10
+#| fig-width: 10.5
 #| fig-height: 5.2
 fig2_datos |>
-  mutate(tipo = factor(tipo, levels = rev(c("Medicamentos y productos médicos",
-                                            "Consultas y atención ambulatoria",
-                                            "Exámenes y diagnóstico",
+  mutate(tipo = factor(tipo, levels = rev(c("Consultas y atención ambulatoria",
+                                            "Medicamentos y productos médicos",
                                             "Servicios hospitalarios",
+                                            "Exámenes y diagnóstico",
                                             "Otros (no desglosados)")))) |>
   ggplot(aes(gasto, tipo, fill = sistema)) +
-  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
-  geom_text(aes(label = pesos(round(gasto, -2))),
-            position = position_dodge(width = 0.8), hjust = -0.1, size = 6) +
+  geom_col(position = position_dodge(width = 0.82), width = 0.78) +
+  geom_text(aes(label = paste0("$", sub(".", ",", round(gasto / 1000, 1), fixed = TRUE), "k"), color = sistema),
+            position = position_dodge(width = 0.82), hjust = -0.12, size = 6.5, fontface = "bold",
+            show.legend = FALSE) +
   scale_fill_manual(values = colores) +
-  scale_x_continuous(labels = pesos, expand = expansion(mult = c(0, 0.2))) +
-  labs(x = "Gasto mensual promedio", y = NULL) +
+  scale_color_manual(values = colores) +
+  scale_x_continuous(labels = pesos, expand = expansion(mult = c(0, 0.24))) +
+  labs(x = "Gasto mensual promedio del hogar", y = NULL) +
   tema +
-  theme(panel.grid.major.x = element_line(color = "grey90"), panel.grid.major.y = element_blank())
+  theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_line(color = "#e6ebf1"),
+        axis.text.y = element_text(color = "#1f2d3d", size = 19))
 ```
 
 ::: {.notes}
@@ -216,22 +279,38 @@ Son promedios sin controlar por ingreso.
 
 ## Conclusión
 
-- Con igual ingreso, tamaño, edad, sexo y zona, los hogares en Isapre gastan **`r pesos(round(b2, -3))` más al mes** en salud (IC 95 %: `r pesos(round(ic2[1], -3))` a `r pesos(round(ic2[2], -3))`)
-- Es **`r round(100 * b2 / media_f)` %** del gasto medio de un hogar en Fonasa: una brecha grande
-- El resultado se mantiene sin acotar los valores extremos
-- **Limitaciones:** es una asociación (los hogares eligen su sistema); no observamos el estado de salud; el gasto es de un solo período
+::: {.tarjetas}
+::: {.tarjeta .isapre}
+[+`r pesos(round(b2, -3))`]{.num}
+[al mes en salud en Isapre, con igual ingreso, tamaño, edad, sexo y zona]{.txt}
+:::
+::: {.tarjeta}
+[`r round(100 * b2 / media_f)` %]{.num}
+[del gasto medio de un hogar Fonasa: una brecha grande, no solo significativa]{.txt}
+:::
+::: {.tarjeta .fonasa}
+[`r pesos(round(b3, -3))`]{.num}
+[sin acotar los valores extremos: el resultado se mantiene]{.txt}
+:::
+:::
+
+**Limitaciones:** es una **asociación** (los hogares eligen su sistema), no observamos el estado de salud y el gasto corresponde a un solo período.
 
 ::: {.notes}
 Volver a la pregunta: sí, hay una diferencia grande incluso comparando hogares parecidos.
 No podemos decir que Isapre "cause" el gasto: quizás quienes usan más la salud eligen Isapre.
 :::
 
-## {background-color="#2b6cb0"}
+## {background-color="#0f2a44"}
 
-::: {style="text-align:center; margin-top:2em; color:white;"}
-### Gracias {style="color:white;"}
+::: {style="text-align:left; margin-top:3em; color:white;"}
+[¡Gracias!]{style="font-size:2.4em; font-weight:800; color:white;"}
 
-Preguntas
+[Preguntas]{style="font-size:1.1em; color:#f6ad55; font-weight:600;"}
 
-[Repositorio: github.com/cristsepulveda2023/Proyecto_Final]{style="font-size:0.6em;"}
+<br>
+
+[Cristóbal Sepúlveda · Eduardo Guerrero]{style="font-size:0.7em; color:#d6e2ef;"}
+
+[github.com/cristsepulveda2023/Proyecto_Final]{style="font-size:0.6em; color:#d6e2ef;"}
 :::

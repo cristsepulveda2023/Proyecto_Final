@@ -1,0 +1,72 @@
+/*-- scss:defaults --*/
+// Tema propio de la presentación: colores del proyecto (Fonasa azul, Isapre naranjo)
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+$navy:   #0f2a44;
+$fonasa: #2b6cb0;
+$isapre: #dd6b20;
+$gris:   #5b6b7b;
+$fondo:  #f6f8fb;
+
+$font-family-sans-serif: "Inter", "Segoe UI", Arial, sans-serif;
+$presentation-heading-font: "Inter", "Segoe UI", Arial, sans-serif;
+$presentation-heading-color: $navy;
+$presentation-heading-font-weight: 800;
+$presentation-font-size-root: 34px;
+$body-color: #1f2d3d;
+$link-color: $fonasa;
+$presentation-h2-font-size: 1.45em;
+
+/*-- scss:rules --*/
+.reveal h2 {
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  padding-bottom: 0.25em;
+  margin-bottom: 0.6em;
+  border-bottom: 4px solid $isapre;
+  display: inline-block;
+}
+
+// Portada
+#title-slide {
+  text-align: left;
+  .title { font-size: 1.85em; color: #fff; line-height: 1.12; letter-spacing: -0.02em; }
+  .subtitle { color: #f6ad55; font-size: 0.95em; margin-top: 0.6em; font-weight: 600; }
+  .quarto-title-authors { justify-content: flex-start; }
+  .quarto-title-author-name, .date { color: #d6e2ef; font-size: 0.75em; }
+}
+
+// Pie y número de slide más discretos
+.reveal .footer { color: #9aa8b6; font-size: 0.42em; }
+.reveal .slide-number { color: #9aa8b6; background: transparent; font-size: 0.5em; }
+
+// Tarjetas con cifras
+.tarjetas { display: flex; gap: 0.6em; margin: 0.4em 0 0.6em; }
+.tarjeta {
+  flex: 1; background: $fondo; border-radius: 14px; padding: 0.45em 0.6em;
+  border-top: 6px solid $navy;
+  .num { display: block; font-size: 1.55em; font-weight: 800; color: $navy; line-height: 1.1; }
+  .txt { display: block; font-size: 0.6em; color: $gris; margin-top: 0.25em; line-height: 1.3; }
+  &.fonasa { border-top-color: $fonasa; .num { color: $fonasa; } }
+  &.isapre { border-top-color: $isapre; .num { color: $isapre; } }
+}
+
+// Pregunta destacada
+.pregunta {
+  font-size: 1.05em; line-height: 1.4; background: $fondo; border-left: 8px solid $isapre;
+  padding: 0.6em 0.8em; border-radius: 0 14px 14px 0; margin: 0.3em 0 0.7em;
+}
+
+// Ecuación en tarjeta
+.ecuacion { background: $fondo; border-radius: 14px; padding: 0.3em 0.5em; margin: 0.2em 0 0.6em; }
+
+.chico { font-size: 0.6em; color: $gris; }
+.reveal ul li { margin-bottom: 0.35em; }
+.reveal strong { color: $navy; }
+.naranjo { color: $isapre; font-weight: 800; }
+.azul { color: $fonasa; font-weight: 800; }
+
+// Tabla
+.reveal table { font-size: 0.72em; width: 100%; }
+.reveal table th { color: $navy; }
+.reveal .tinytable-table, .reveal table.table { font-size: 0.72em !important; }
