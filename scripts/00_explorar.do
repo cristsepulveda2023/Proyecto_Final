@@ -9,7 +9,7 @@
 
 
 
- Preparar Stata
+*Preparar Stata
 
 capture confirm file "data/raw/base-personas-ix-epf-stata.dta"
 if _rc != 0 {
