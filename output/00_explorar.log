@@ -1,9 +1,9 @@
 -------------------------------------------------------------------------------
       name:  <unnamed>
-       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
-> conómico\Proyecto_Final\output/00_explorar.log
+       log:  C:\Users\edugu\Downloads\Proyecto_Final\Proyecto_Final\output/00_e
+> xplorar.log
   log type:  text
- opened on:  26 Nov 2026, 19:26:24
+ opened on:   3 Dec 2026, 12:09:24
 
 . 
 . 
@@ -18,6 +18,7 @@
 Contains data from data/raw/base-personas-ix-epf-stata.dta
   obs:        44,688                          
  vars:           314                          29 Feb 2024 11:10
+ size:    50,363,376                          
 Sorted by: 
 
 . 
@@ -563,6 +564,7 @@ Otro sistema de  |      89,383   1,828,666
 Contains data from data/raw/base-gastos-ix-epf-stata.dta
   obs:       970,773                          
  vars:            14                          5 Jan 2024 16:59
+ size:   214,540,833                          
 Sorted by: 
 
 . describe, fullnames
@@ -570,6 +572,7 @@ Sorted by:
 Contains data from data/raw/base-gastos-ix-epf-stata.dta
   obs:       970,773                          
  vars:            14                          5 Jan 2024 16:59
+ size:   214,540,833                          
 -------------------------------------------------------------------------------
               storage   display    value
 variable name   type    format     label      variable label
@@ -659,6 +662,7 @@ Sorted by:
 Contains data from data/raw/ccif-ix-epf-stata.dta
   obs:         1,666                          
  vars:             7                          26 Oct 2023 03:11
+ size:       319,872                          
 Sorted by: 
 
 . list in 1/10
@@ -746,8 +750,8 @@ Sorted by:
 . 
 . log close
       name:  <unnamed>
-       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
-> conómico\Proyecto_Final\output/00_explorar.log
+       log:  C:\Users\edugu\Downloads\Proyecto_Final\Proyecto_Final\output/00_e
+> xplorar.log
   log type:  text
- closed on:  26 Nov 2026, 19:26:26
+ closed on:   3 Dec 2026, 12:09:24
 -------------------------------------------------------------------------------

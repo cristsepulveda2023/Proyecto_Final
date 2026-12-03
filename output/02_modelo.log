@@ -1,9 +1,9 @@
 -------------------------------------------------------------------------------
       name:  <unnamed>
-       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
-> conómico\Proyecto_Final\output/02_modelo.log
+       log:  C:\Users\edugu\Downloads\Proyecto_Final\Proyecto_Final\output/02_m
+> odelo.log
   log type:  text
- opened on:  26 Nov 2026, 19:26:27
+ opened on:   3 Dec 2026, 12:09:26
 
 . 
 . * Parámetros: si se quiere cambiar la variable o los controles, se cambia aqu
@@ -63,7 +63,7 @@
 > .
 . * estimates store guarda cada modelo con un nombre para compararlos después.
 . regress `depvar' i.isapre `peso'
-(sum of wgt is 4,015,802.0153023)
+(sum of wgt is 4015802.0153)
 
 Linear regression                               Number of obs     =     13,652
                                                 F(1, 13650)       =     405.83
@@ -83,7 +83,7 @@ gasto_salu~w |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
 . estimates store m0
 
 . regress `depvar' i.isapre ingreso_mill `peso'
-(sum of wgt is 4,015,802.0153023)
+(sum of wgt is 4015802.0153)
 
 Linear regression                               Number of obs     =     13,652
                                                 F(2, 13649)       =     281.89
@@ -104,7 +104,7 @@ ingreso_mill |   31110.45   2056.032    15.13   0.000     27080.34    35140.55
 . estimates store m1
 
 . regress `depvar' i.isapre `controles' `peso'
-(sum of wgt is 4,015,802.0153023)
+(sum of wgt is 4015802.0153)
 
 Linear regression                               Number of obs     =     13,652
                                                 F(8, 13643)       =      86.75
@@ -136,7 +136,7 @@ Gran Sant..  |   16528.55   4623.677     3.57   0.000     7465.504    25591.59
 . estimates store m2
 
 . regress gasto_salud i.isapre `controles' `peso'
-(sum of wgt is 4,015,802.0153023)
+(sum of wgt is 4015802.0153)
 
 Linear regression                               Number of obs     =     13,652
                                                 F(8, 13643)       =      59.80
@@ -304,8 +304,8 @@ Tabla exportada a output/tablas/modelos.xlsx
 . 
 . log close
       name:  <unnamed>
-       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
-> conómico\Proyecto_Final\output/02_modelo.log
+       log:  C:\Users\edugu\Downloads\Proyecto_Final\Proyecto_Final\output/02_m
+> odelo.log
   log type:  text
- closed on:  26 Nov 2026, 19:26:28
+ closed on:   3 Dec 2026, 12:09:28
 -------------------------------------------------------------------------------

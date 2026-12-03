@@ -1,9 +1,9 @@
 -------------------------------------------------------------------------------
       name:  <unnamed>
-       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
-> conómico\Proyecto_Final\output/01_limpieza.log
+       log:  C:\Users\edugu\Downloads\Proyecto_Final\Proyecto_Final\output/01_l
+> impieza.log
   log type:  text
- opened on:  26 Nov 2026, 19:26:26
+ opened on:   3 Dec 2026, 12:09:24
 
 . 
 . * Parámetros: lo único que se edita si se quiere cambiar una decisión.
@@ -135,7 +135,7 @@ xij variables:
 > olo al terminar
 
 . save `salud_tipo'
-file C:\Users\Crist\AppData\Local\Temp\ST_4880_000001.tmp saved
+file C:\RTemp\ST_32c8_000001.tmp saved
 
 . * Qué deberías ver: el reshape deja ~12.300 hogares (los que compraron algo d
 > e
@@ -474,14 +474,13 @@ file data/processed/hogares_salud.dta saved
 >  ///
 >     npersonas edad mujer macrozona fe muestra ///
 >     using "data/processed/hogares_salud.csv", replace nolabel
-(note: file data/processed/hogares_salud.csv not found)
 file data/processed/hogares_salud.csv saved
 
 . 
 . log close
       name:  <unnamed>
-       log:  C:\Users\Crist\Downloads\Fundamentos de programación de análisis e
-> conómico\Proyecto_Final\output/01_limpieza.log
+       log:  C:\Users\edugu\Downloads\Proyecto_Final\Proyecto_Final\output/01_l
+> impieza.log
   log type:  text
- closed on:  26 Nov 2026, 19:26:27
+ closed on:   3 Dec 2026, 12:09:26
 -------------------------------------------------------------------------------
