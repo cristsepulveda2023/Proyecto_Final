@@ -1,14 +1,15 @@
 * ============================================================
-* main.do — Corre todo el proyecto de cero, en orden
+* main.do — Corre el flujo Stata del proyecto en orden
 * Proyecto: Fonasa o Isapre: gasto de bolsillo en salud
-* Uso: abrir Stata en la carpeta Proyecto_Final y correr este archivo.
+* Uso: ejecutar desde la carpeta raíz Proyecto_Final.
 * ============================================================
 capture confirm file "scripts/main.do"
 if _rc != 0 {
     cd ..
 }
 
-do "scripts/00_descargar.do"    // baja las bases del INE si no están
-do "scripts/00_explorar.do"     // primera exploración (Hito 1)
-do "scripts/01_limpieza.do"     // -> data/processed/hogares_salud.dta
-do "scripts/02_modelo.do"       // -> output/02_modelo.log, output/tablas/modelos.xlsx
+do "scripts/00_descargar.do"             // descarga las bases del INE si faltan
+do "scripts/00_explorar.do"              // exploración inicial
+do "scripts/01_limpieza.do"              // genera hogares_salud.dta y .csv
+do "scripts/02_modelo.do"                // estima los modelos y genera modelos.xlsx
+do "scripts/04_exportar_tabla_latex.do"  // genera modelos_latex.tex para el informe
