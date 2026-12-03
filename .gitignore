@@ -10,3 +10,8 @@ data/processed/*.csv
 Rplots.pdf
 .RDataTmp
 .RData
+
+# Material del curso (plantilla de ejemplo y clase), no es parte del proyecto
+plantilla_presentacion_quarto/
+semana14_quarto.pdf
+presentacion_files/
